@@ -45,6 +45,8 @@ jobs:
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           pip install -q pillow; which ffmpeg || sudo apt-get install -y -q ffmpeg
       - name: Android
+        env:
+          BERICHT: ${{ github.event.head_commit.message }}
         if: env.mislukt != '1'
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2

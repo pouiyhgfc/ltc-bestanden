@@ -7,6 +7,8 @@ S = "/storage/emulated/0"
 UIT = "uitslag/scherm"
 os.makedirs(UIT, exist_ok=True)
 fouten = []
+# "[alleen speler, zip]" in het bericht van een commit draait alleen die stappen
+ALLEEN = [n.strip() for m in re.findall(r"\[alleen ([^\]]+)\]", os.environ.get("BERICHT", "")) for n in m.split(",")]
 
 
 def adb(*a, binair=False, tijd=180):
@@ -26,9 +28,14 @@ def beeld(naam):
 
 
 def boom():
-    for _ in range(4):
+    for _ in range(6):
         sh("rm -f /sdcard/ui.xml; uiautomator dump /data/local/tmp/ui.xml > /dev/null 2>&1")
         x = sh("cat /data/local/tmp/ui.xml")
+        # het beginscherm van deze langzame telefoon hangt soms; dat venster ligt dan over de app heen
+        if "isn't responding" in x or "isn&apos;t responding" in x:
+            m = re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+            if m:
+                a, b, c, d = map(int, m.groups()); sh(f"input tap {(a + c) // 2} {(b + d) // 2}"); time.sleep(1); continue
         if "<node" in x:
             return x
         time.sleep(0.5)
@@ -159,7 +166,7 @@ def stap(naam, f):
 
 
 def toegang():
-    start(); beeld("01-toegang")
+    start(); boom(); beeld("01-toegang")
     zeker(vind("Toegang geven") is not None, "vraagt eerst toegang")
     sh(f"appops set --uid {PKG} MANAGE_EXTERNAL_STORAGE allow")
     stop(); start(); wacht("Download"); beeld("02-start")
@@ -377,7 +384,8 @@ klaarzetten()
 for naam, f in [("toegang", toegang), ("bladeren", bladeren), ("veel bestanden", veel), ("verplaatsen", verplaatsen), ("verwijderen", verwijderen),
                 ("zip", uitpakken), ("nieuwe map", nieuwe_map), ("fotolijst", fotolijst), ("zoeken", zoeken), ("downloads", downloads), ("speler", speler), ("opslag", opslag),
                 ("instellingen", instellingen), ("liggend", liggend), ("afgeschoten 1", groot(True)), ("afgeschoten 2", groot(True)), ("afgeschoten 3", groot(True)), ("scherm uit", groot(False))]:
-    stap(naam, f)
+    if not ALLEEN or naam in ALLEEN + ["toegang"]:
+        stap(naam, f)
 crash = sh("logcat -d -b crash")
 open("uitslag/crash.txt", "w").write(crash)
 vast = [r for r in sh("logcat -d -b events -s am_anr am_crash").splitlines() if PKG in r]
