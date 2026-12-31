@@ -291,7 +291,12 @@ def groot(doden):
             tijdens = wachter.communicate(timeout=120)[0]
             print("bij het afschieten:\n" + tijdens)
             zeker("ltc-tmp" in tijdens and "film.mp4" not in tijdens, "na afschieten geen half bestand onder de echte naam")
-            start(); time.sleep(3); beeld("23-na-afschieten")
+            # vlak na het afschieten ruimt Android het oude proces nog op; een start kan dan verloren gaan
+            for poging in range(1, 6):
+                time.sleep(2); start()
+                if vind("Paneel A", True): break
+            print("app weer open bij poging", poging); time.sleep(2); beeld("23-na-afschieten")
+            zeker(vind("Paneel A", True) is not None, "app opent weer na afschieten")
             zeker(sh(f"ls -a {S}/Documents | grep ltc-tmp").strip() == "", "tijdelijk bestand opgeruimd bij het openen")
             zeker(sh(f"stat -c %s {S}/Download/film.mp4").strip() == str(900 << 20), "origineel is heel")
         else:
@@ -304,6 +309,7 @@ def groot(doden):
             zeker(dienst, "kopiëren loopt als zichtbare dienst")
             gelijk = sh(f"md5sum {S}/Download/film.mp4 {S}/Documents/film.mp4 | cut -c1-32 | uniq | wc -l", tijd=300).strip()
             zeker(gelijk == "1" and is_er("Documents/film.mp4"), f"900 MB gekopieerd met het scherm uit ({time.time() - t:.0f} s)")
+            zeker(sh(f"ls -a {S}/Documents | grep ltc-tmp").strip() == "", "geen tijdelijk bestand over")
             start(); beeld("24-klaar")
     return f
 
@@ -311,7 +317,7 @@ def groot(doden):
 klaarzetten()
 for naam, f in [("toegang", toegang), ("bladeren", bladeren), ("veel bestanden", veel), ("verplaatsen", verplaatsen), ("verwijderen", verwijderen),
                 ("zip", uitpakken), ("nieuwe map", nieuwe_map), ("fotolijst", fotolijst), ("zoeken", zoeken), ("opslag", opslag),
-                ("instellingen", instellingen), ("liggend", liggend), ("afgeschoten", groot(True)), ("scherm uit", groot(False))]:
+                ("instellingen", instellingen), ("liggend", liggend), ("afgeschoten 1", groot(True)), ("afgeschoten 2", groot(True)), ("afgeschoten 3", groot(True)), ("scherm uit", groot(False))]:
     stap(naam, f)
 crash = sh("logcat -d -b crash")
 open("uitslag/crash.txt", "w").write(crash)
