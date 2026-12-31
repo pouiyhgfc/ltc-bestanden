@@ -140,8 +140,9 @@ def klaarzetten():
     with zipfile.ZipFile(f"{w}/Download/Pakket.zip", "w") as z:
         z.writestr("leesmij.txt", "hallo"); z.writestr("map/diep.txt", "diep")
     # twee echte video's: een lange liggende met een lopende klok in beeld, en een korte staande
-    for naam, maat, duur in (("Proefvideo", "1280x720", 240), ("Staand", "720x1280", 20)):
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=s={maat}:r=25:d={duur}", "-f", "lavfi", "-i", f"sine=440:d={duur}", "-c:v", "libx264", "-preset", "ultrafast",
+    # Proefvideo speelt met software af. Chip is dezelfde video voor de nagebootste videochip.
+    for naam, maat, duur, vorm in (("Proefvideo", "960x540", 240, ["mpeg4", "-q:v", "6"]), ("Chip", "960x540", 240, ["libx264", "-preset", "ultrafast"]), ("Staand", "540x960", 20, ["mpeg4", "-q:v", "6"])):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=s={maat}:r=25:d={duur}", "-f", "lavfi", "-i", f"sine=440:d={duur}", "-c:v", *vorm,
                         "-pix_fmt", "yuv420p", "-g", "50", "-c:a", "aac", "-shortest", f"{w}/Download/{naam}.mp4"], check=True)
     open(f"{w}/Download/Oud verslag.pdf", "w").write("oud")
     for d in os.listdir(w):
@@ -304,6 +305,28 @@ def downloads():
     zeker(a and b and a[1] < b[1], "grootste eerst"); tik("Nieuwste")
 
 
+def draaistand():
+    return " ".join(sh("dumpsys window displays | grep -oE 'mUserRotation=[A-Z_0-9]+|mRotation=[A-Z_0-9]+|mLastOrientation=[-0-9]+|mUserRotationMode=[A-Z_]+' | sort -u").split())
+
+
+def beeldproef():
+    """Waar is het beeld zwart? Een kleine 0,8 van het scherm hoort fel gekleurd te zijn."""
+    tik("Downloads"); tik("Video's")
+    for naam in ("Proefvideo", "Chip"):
+        sh("logcat -c"); rij(f"{naam}.mp4"); uit = []
+        def meet(wat): uit.append(f"{wat} {kleurrijk():.2f}")
+        time.sleep(4); meet("na 4 s"); time.sleep(4); meet("na 8 s")
+        sh("input tap 1200 540"); time.sleep(0.8); sh("input tap 1200 540"); time.sleep(1); meet("pauze")
+        tik("10 seconden vooruit"); time.sleep(1); meet("+10")
+        sh("input tap 1200 960"); time.sleep(2); meet("schuif"); beeld(f"4{'a' if naam == 'Chip' else 'b'}-{naam}-schuif")
+        tik("Draaien"); time.sleep(3); meet("gedraaid")
+        tik("Afspelen"); time.sleep(3); meet("weer spelen")
+        print(naam + ":", ", ".join(uit), "| draaistand", draaistand())
+        open(f"uitslag/video-{naam}.txt", "w").write(sh("logcat -d | grep -iE 'exo|codec|nl.ltc' | grep -v WindowManager | tail -300"))
+        terug(); time.sleep(2); print("terug in de lijst, draaistand", draaistand())
+    tik("Alles"); tik("Mappen")
+
+
 def speler():
     midden = lambda: sh("input tap 1200 540")
     tik("Downloads"); tik("Video's"); beeld("40-videos"); sh("logcat -c"); rij("Proefvideo.mp4"); time.sleep(7); beeld("41-speelt")
@@ -319,8 +342,9 @@ def speler():
     zeker(len(u) == 2 and 90 <= u[0] <= 150, f"schuifbalk springt naar het midden ({u})")
     tik("Draaien"); time.sleep(2); beeld("44-gedraaid")
     b = Image.open(f"{UIT}/44-gedraaid.jpg"); zeker(b.height > b.width, "draaien zet het scherm rechtop")
-    terug(); time.sleep(1); rij("Proefvideo.mp4"); time.sleep(2.5); beeld("45-verder")
-    sh("input tap 1200 540"); time.sleep(1); v = tijden()
+    terug(); time.sleep(1); rij("Proefvideo.mp4"); time.sleep(2); beeld("45-verder")
+    if vind("Afspelen") is None: sh("input tap 1200 540"); time.sleep(0.8); sh("input tap 1200 540")
+    time.sleep(1); beeld("45b-verder"); v = tijden()
     zeker(len(v) == 2 and v[0] >= u[0] - 2 and vind("Vanaf het begin") is not None, f"gaat verder waar je was ({v})")
     terug(); time.sleep(1); rij("Staand.mp4"); time.sleep(4); beeld("46-staand"); terug(); time.sleep(1)
     rij("film.mp4"); time.sleep(3); beeld("47-kapot"); zeker(vind("Probeer een andere app") is not None, "kapotte video geeft uitleg"); terug(); time.sleep(1); tik("Alles")
@@ -383,7 +407,7 @@ def groot(doden):
 
 klaarzetten()
 for naam, f in [("toegang", toegang), ("bladeren", bladeren), ("veel bestanden", veel), ("verplaatsen", verplaatsen), ("verwijderen", verwijderen),
-                ("zip", uitpakken), ("nieuwe map", nieuwe_map), ("fotolijst", fotolijst), ("zoeken", zoeken), ("downloads", downloads), ("speler", speler), ("opslag", opslag),
+                ("zip", uitpakken), ("nieuwe map", nieuwe_map), ("fotolijst", fotolijst), ("zoeken", zoeken), ("downloads", downloads), ("beeldproef", beeldproef), ("speler", speler), ("opslag", opslag),
                 ("instellingen", instellingen), ("liggend", liggend), ("afgeschoten 1", groot(True)), ("afgeschoten 2", groot(True)), ("afgeschoten 3", groot(True)), ("scherm uit", groot(False))]:
     if not ALLEEN or naam in ALLEEN + ["toegang"]:
         stap(naam, f)

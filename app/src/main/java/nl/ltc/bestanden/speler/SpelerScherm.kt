@@ -129,8 +129,9 @@ internal fun SpelerScherm(speler: ExoPlayer, titel: String, gingVerder: Boolean,
     var melding by remember { mutableStateOf("") }
     val zichtbaar = bediening || !staat.wilSpelen || staat.fout != null
 
-    LaunchedEffect(zichtbaar, staat.wilSpelen, sleept, menuOpen, aanraking) {
-        if (zichtbaar && staat.wilSpelen && !sleept && !menuOpen) {
+    // laden telt niet mee: je ziet altijd even welke video het is en of je verdergaat
+    LaunchedEffect(zichtbaar, staat.speelt, sleept, menuOpen, aanraking) {
+        if (zichtbaar && staat.speelt && !sleept && !menuOpen) {
             delay(3_000)
             bediening = false
         }
