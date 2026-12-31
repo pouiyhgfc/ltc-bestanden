@@ -13,12 +13,15 @@
 - `proef/scherm.py`: loopt de app door op een Android in de cloud, met schermbeelden (workflow `proef.yml`).
 - Een nieuwe beveiliging in de kern: sloop hem één keer in een kopie en kijk of er een test omvalt.
 
-## Stand (31 dec 2026)
-- Kern: klaar en getest. App: compileert in de cloud; **nog nooit op een telefoon of emulator gedraaid**.
+## Stand (1 jan 2027)
+- Kern en app draaien. `proef.yml` loopt bij elke push op `main` alles na op Android 15 in de cloud: verplaatsen, overschrijven, prullenbak, zip, zoeken, opslag, afschieten midden in een kopie, 900 MB met het scherm uit. Uitslag, beelden en APK staan op de branch `uitslag`.
+- **Nog nooit op een echte telefoon gedraaid.**
+- Soepelheid: de app rekent per beeld ongeveer 2,4 ms (8,3 ms is de grens bij 120 beelden per seconde). De rest van de tijd in de cloud is de nagebootste grafische chip; Instellingen van Android is daar bijna even traag. Code vooraf laten vertalen (baseline profile) maakte geen verschil en is er weer uit.
+- Zelf bouwen kan ook: `ANDROID_HOME` zetten, `platforms;android-37.0` en `build-tools;36.0.0`.
 - De proefbuild heeft een eigen naam (`nl.ltc.bestanden.proef`) en een openbare proefsleutel, en staat dus los van de echte app.
 
 ## Vervolg, zuinig op volgorde
-1. `proef.yml` groen krijgen en de schermbeelden zelf bekijken.
+1. Klaar: `proef.yml` groen, beelden bekeken.
 2. Proefversie naar de eigenaar (stap 4 van zijn opdracht). Zijn opmerkingen eerst verzamelen, dan in één keer verwerken.
 3. Op zijn telefoon: 5 tot 10 GB kopiëren met het scherm uit; USB-stick lostrekken met kopieën van bestanden; 20 foto's verplaatsen en in LTC Galerij kijken.
 4. `code-onderhoud` draaien, dan `buitenstaander-test`, dan pas delen met vrienden (Google-account voor maximaal 50 toestellen, echte sleutel).

@@ -1,3 +1,0 @@
-# Android vertaalt deze code vooraf, zodat de app vanaf het begin soepel scrolt.
-HSPLnl/ltc/bestanden/**->**(**)**
-Lnl/ltc/bestanden/**;
