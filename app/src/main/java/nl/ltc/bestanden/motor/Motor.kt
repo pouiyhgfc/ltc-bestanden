@@ -108,7 +108,7 @@ class Motor(private val context: Context, private val opslagen: Opslagen) {
     /** [kant]: het plan, als dat er al ligt. */
     fun start(opdracht: Opdracht, keuzes: Map<Conflict, Keuze>, kant: Plan? = null) = werk.launch {
         stop = false
-        val doel = File(opdracht.doelMap).name
+        val doel = opslagen.naamVan(File(opdracht.doelMap))
         val verplaats = opdracht.soort == Soort.VERPLAATS
         _bezig.value = Bezig("${if (verplaats) "Verplaatsen" else "Kopiëren"} naar $doel")
         try {

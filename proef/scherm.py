@@ -62,6 +62,20 @@ def tik(tekst, deel=False, sec=12):
     time.sleep(0.7)
 
 
+def rij(tekst):
+    """Tikt een rij in de lijst aan; scrolt eerst omlaag en dan omhoog tot hij vrij in beeld staat."""
+    for keer in range(26):
+        p = vind(tekst)
+        if p and 480 < p[1] < 1880:
+            sh(f"input tap {p[0]} {p[1]}")
+            time.sleep(0.7)
+            return
+        omlaag = keer < 8
+        sh("input swipe 400 1500 400 900 250" if omlaag else "input swipe 400 900 400 1500 250")
+        time.sleep(0.5)
+    raise AssertionError(f"niet in de lijst: {tekst}")
+
+
 def terug():
     sh("input keyevent 4")
     time.sleep(0.6)
@@ -87,6 +101,8 @@ def start():
 
 
 def stop():
+    """Eerst naar het beginscherm, zoals iemand doet; daarna is het proces weg."""
+    sh("input keyevent 3"); time.sleep(1)
     sh(f"am force-stop {PKG}")
 
 
@@ -162,6 +178,12 @@ def veel():
         sh("input swipe 500 1800 500 500 120"); time.sleep(0.4)
     g = sh(f"dumpsys gfxinfo {PKG}")
     print("scrollen:", *re.findall(r"(?:Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|Number Missed Vsync): .*", g)[:6], sep="\n  ")
+    sh("am start -W -a android.settings.SETTINGS"); time.sleep(2); sh("dumpsys gfxinfo com.android.settings reset")
+    for i in range(12):
+        sh("input swipe 500 1800 500 500 120" if i % 4 < 2 else "input swipe 500 500 500 1800 120"); time.sleep(0.4)
+    g = sh("dumpsys gfxinfo com.android.settings")
+    print("ter vergelijking, Instellingen van Android:", *re.findall(r"(?:Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile): .*", g)[:5], sep="\n  ")
+    start()
     for _ in range(14):
         sh("input swipe 500 500 500 1900 80")
     time.sleep(1.5); terug(); terug()
@@ -171,7 +193,7 @@ def verplaatsen():
     # paneel B naar Documents
     tik("Paneel B", True); time.sleep(0.6); tik("Documents"); beeld("06-paneel-b")
     tik("Paneel A", True); time.sleep(0.6); tik("Download")
-    tik("Notities.txt kiezen"); tik("Factuur.pdf kiezen"); beeld("07-gekozen")
+    rij("Factuur.pdf kiezen"); rij("Notities.txt kiezen"); beeld("07-gekozen")
     tik("Verplaats"); time.sleep(1); beeld("08-doel")
     wacht("Verplaats naar Documents")
     zeker(True, "knop noemt de doelmap")
@@ -182,11 +204,13 @@ def verplaatsen():
     zeker(lees("Documents/Factuur.pdf") == "nieuw Factuur.pdf" and not is_er("Download/Factuur.pdf"), "Factuur overschreven")
     zeker("oud Factuur.pdf" in sh(f"cat {S}/.LTC-Prullenbak/items/*/inhoud"), "oude Factuur ligt in de prullenbak")
     zeker(vind("Notities.txt") is None, "lijst is meteen bijgewerkt")
+    stop(); start()
+    zeker(vind("Paneel A, Download") is not None and vind("Paneel B, Documents") is not None, "beide panelen staan na afsluiten nog op hun map")
 
 
 def verwijderen():
-    tik("Lied.mp3 kiezen"); tik("Verwijder"); time.sleep(1)
-    tik("Pakket.zip kiezen"); tik("Verwijder"); time.sleep(1); beeld("11-verwijderd")
+    rij("Lied.mp3 kiezen"); tik("Verwijder"); time.sleep(1)
+    rij("Pakket.zip kiezen"); tik("Verwijder"); time.sleep(1); beeld("11-verwijderd")
     zeker(not is_er("Download/Lied.mp3") and not is_er("Download/Pakket.zip"), "twee keer verwijderd")
     tik("Terugzetten"); time.sleep(1.5)
     zeker(lees("Download/Lied.mp3") == "nieuw Lied.mp3" and is_er("Download/Pakket.zip"), "beide in één keer teruggezet")
@@ -196,7 +220,7 @@ def verwijderen():
 
 
 def uitpakken():
-    tik("Pakket.zip"); time.sleep(1); beeld("13-zip")
+    rij("Pakket.zip"); time.sleep(1); beeld("13-zip")
     tik("Uitpakken in Download"); time.sleep(1.5)
     zeker(lees("Download/Pakket/map/diep.txt") == "diep", "zip uitgepakt")
 
@@ -204,10 +228,10 @@ def uitpakken():
 def nieuwe_map():
     tik("Nieuwe map"); sh("input text Zomer"); time.sleep(0.5); beeld("14-nieuwe-map"); tik("Maken"); time.sleep(1)
     zeker(is_er("Download/Zomer"), "map gemaakt")
-    tik("Zomer kiezen"); tik("Meer"); beeld("15-meer"); tik("Hernoemen"); time.sleep(0.5)
+    rij("Zomer kiezen"); tik("Meer"); beeld("15-meer"); tik("Hernoemen"); time.sleep(0.5)
     sh("input text Winter"); tik("Hernoem"); time.sleep(1)
     zeker(is_er("Download/Winter") and not is_er("Download/Zomer"), "map hernoemd")
-    tik("Winter kiezen"); tik("Meer"); tik("Bij favorieten"); time.sleep(0.5)
+    rij("Winter kiezen"); tik("Meer"); tik("Bij favorieten"); time.sleep(0.5)
     tik("Favorieten"); beeld("16-favorieten"); zeker(vind("Winter") is not None, "favoriet staat erin"); tik("Mappen")
 
 
@@ -215,7 +239,7 @@ def fotolijst():
     def rijen(map_):
         return len(re.findall(re.escape(map_), sh("content query --uri content://media/external/images/media --projection _data")))
     voor = rijen("Download/Reis/")
-    tik("Reis kiezen"); tik("Verplaats"); time.sleep(1); tik("Verplaats naar Documents"); time.sleep(5)
+    rij("Reis kiezen"); tik("Verplaats"); time.sleep(1); tik("Verplaats naar Documents"); time.sleep(5)
     na_oud, na_nieuw = rijen("Download/Reis/"), rijen("Documents/Reis/")
     print("fotolijst van Android:", voor, "->", na_oud, "oud en", na_nieuw, "nieuw")
     zeker(voor == 6 and na_oud == 0 and na_nieuw == 6, "Android (en dus LTC Galerij) ziet de verplaatste foto's")
@@ -245,28 +269,26 @@ def liggend():
 def groot(doden):
     def f():
         sh(f"rm -rf {S}/Documents/film.mp4"); stop(); start()
-        for _ in range(4):
-            if vind("film.mp4 kiezen"): break
-            tik("Download")
-        tik("film.mp4 kiezen"); tik("Kopieer"); time.sleep(1); tik("Kopieer naar", True)
-        time.sleep(1.2)
-        if vind("Toestaan", True) or vind("Allow"): tik("Allow")
+        rij("film.mp4 kiezen"); tik("Kopieer"); x, y = wacht("Kopieer naar Documents")
         if doden:
-            beeld("23-bezig")
-            halve = sh(f"ls -la {S}/Documents/ | grep ltc-tmp")
-            print("tijdens:", halve.strip()); sh("input keyevent 3"); pid = sh(f"pidof {PKG}").strip(); sh(f"kill -9 {pid}")
-            zeker(not is_er("Documents/film.mp4") and bool(halve), "na afschieten geen half bestand onder de echte naam")
-            start(); time.sleep(2)
+            # op de telefoon zelf wachten op het tijdelijke bestand, anders is de kopie al klaar
+            wachter = subprocess.Popen(["adb", "shell", f"""for i in $(seq 1 2000); do
+                if ls -a {S}/Documents | grep -q ltc-tmp; then kill -9 $(pidof {PKG}); ls -la {S}/Documents; exit; fi; done; echo NIETS"""], stdout=subprocess.PIPE, text=True)
+            time.sleep(0.5); sh(f"input tap {x} {y}")
+            tijdens = wachter.communicate(timeout=120)[0]
+            print("bij het afschieten:\n" + tijdens)
+            zeker("ltc-tmp" in tijdens and "film.mp4" not in tijdens, "na afschieten geen half bestand onder de echte naam")
+            start(); time.sleep(3); beeld("23-na-afschieten")
             zeker(sh(f"ls -a {S}/Documents | grep ltc-tmp").strip() == "", "tijdelijk bestand opgeruimd bij het openen")
             zeker(sh(f"stat -c %s {S}/Download/film.mp4").strip() == str(900 << 20), "origineel is heel")
         else:
-            sh("input keyevent 3"); time.sleep(1)
-            print("dienst:", "isForeground=true" in sh(f"dumpsys activity services {PKG}"))
-            sh("input keyevent 223")
+            sh(f"input tap {x} {y}; input keyevent 223")
+            dienst = "isForeground=true" in sh(f"dumpsys activity services {PKG}")
             t = time.time()
             while time.time() - t < 120 and not is_er("Documents/film.mp4"):
                 time.sleep(1)
             sh("input keyevent 224; wm dismiss-keyguard")
+            zeker(dienst, "kopiëren loopt als zichtbare dienst")
             gelijk = sh(f"md5sum {S}/Download/film.mp4 {S}/Documents/film.mp4 | cut -c1-32 | uniq | wc -l", tijd=300).strip()
             zeker(gelijk == "1" and is_er("Documents/film.mp4"), f"900 MB gekopieerd met het scherm uit ({time.time() - t:.0f} s)")
             start(); beeld("24-klaar")

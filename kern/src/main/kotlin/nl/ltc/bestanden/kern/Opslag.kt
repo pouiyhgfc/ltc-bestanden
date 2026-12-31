@@ -17,6 +17,9 @@ data class Opslag(
 interface Opslagen {
     fun alle(): List<Opslag>
 
+    /** Zoals een mens de map noemt: de wortel van een opslag heet op schijf bijvoorbeeld "0". */
+    fun naamVan(map: File): String = alle().firstOrNull { it.wortel.absolutePath == map.absolutePath }?.naam ?: map.name
+
     /** De opslag waar dit bestand op staat: de langste wortel die past. */
     fun van(bestand: File): Opslag? {
         val pad = bestand.absolutePath

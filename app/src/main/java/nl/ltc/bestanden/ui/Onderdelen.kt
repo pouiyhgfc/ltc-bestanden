@@ -1,6 +1,5 @@
 package nl.ltc.bestanden.ui
 
-import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -39,7 +38,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import nl.ltc.bestanden.Miniatuur
+import nl.ltc.bestanden.NEDERLANDS
 import nl.ltc.bestanden.R
 import nl.ltc.bestanden.openen.BestandSoort
 import nl.ltc.bestanden.openen.soortVan
@@ -200,19 +203,22 @@ fun grootteTekst(bytes: Long): String {
     return remember(bytes) { Formatter.formatShortFileSize(context, bytes) }
 }
 
+private val DATUM = DateTimeFormatter.ofPattern("d MMM yyyy", NEDERLANDS)
+
 @Composable
 fun datumTekst(moment: Long): String {
-    val context = LocalContext.current
-    return remember(moment) {
-        DateUtils.formatDateTime(context, moment, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_YEAR)
-    }
+    return remember(moment) { DATUM.format(Instant.ofEpochMilli(moment).atZone(ZoneId.systemDefault())) }
 }
 
-fun naamVan(pad: String): String = if (pad == HOOFDMAP) "Telefoon" else pad.substringAfterLast('/')
+fun naamVan(pad: String): String = when {
+    pad == HOOFDMAP -> "Telefoon"
+    pad.substringBeforeLast('/') == "/storage" -> "USB-stick ${pad.substringAfterLast('/')}"
+    else -> pad.substringAfterLast('/')
+}
 
 /** Telefoon › Download › reis */
 fun leesbaarPad(pad: String): String =
-    if (pad == HOOFDMAP || pad.startsWith("$HOOFDMAP/")) "Telefoon" + pad.removePrefix(HOOFDMAP).replace("/", " › ") else pad.removePrefix("/storage/").replace("/", " › ")
+    if (pad == HOOFDMAP || pad.startsWith("$HOOFDMAP/")) "Telefoon" + pad.removePrefix(HOOFDMAP).replace("/", " › ") else pad.replaceFirst("/storage/", "USB-stick ").replace("/", " › ")
 
 val HOOFDMAP: String = android.os.Environment.getExternalStorageDirectory().path
 

@@ -90,12 +90,12 @@ class PlanMaker(private val opslagen: Opslagen, private val vrij: (File) -> Long
 
         fun loop() {
             if (!doelMap.isDirectory) throw Weigering("De doelmap is er niet meer.")
-            if (!doelMap.canWrite()) throw Weigering("In ${doelMap.name} mag niets bewaard worden.")
+            if (!doelMap.canWrite()) throw Weigering("In ${opslagen.naamVan(doelMap)} mag niets bewaard worden.")
             // een map en iets daaruit allebei gekozen: de map neemt het al mee
             val bronnen = opdracht.bronnen.filter { pad -> opdracht.bronnen.none { it != pad && pad.ligtIn(it) } }.map(::File)
             for (bron in bronnen) if (isZelfdeOfEronder(doelMap, bron)) throw Weigering("${bron.name} kan niet in zichzelf.")
             val teDoen = if (opdracht.soort == Soort.VERPLAATS) bronnen.filterNot { zelfde(it.absoluteFile.parentFile, doelMap) } else bronnen
-            if (teDoen.isEmpty()) throw Weigering("Dit staat al in ${doelMap.name}.")
+            if (teDoen.isEmpty()) throw Weigering("Dit staat al in ${opslagen.naamVan(doelMap)}.")
             andereOpslag = teDoen.any { opslagen.van(it) != doelOpslag }
             for (bron in teDoen) verwerk(bron, doelMap, opslagen.van(bron) == doelOpslag)
         }

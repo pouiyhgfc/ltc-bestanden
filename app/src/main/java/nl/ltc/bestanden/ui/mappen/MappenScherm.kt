@@ -77,7 +77,7 @@ import nl.ltc.bestanden.ui.leesbaarPad
 import nl.ltc.bestanden.ui.naamVan
 import nl.ltc.bestanden.ui.theme.LtcKleuren
 
-private val INSPRINGEN = 18.dp
+private val INSPRINGEN = 22.dp
 
 @Composable
 fun MappenScherm(model: AppModel) {
@@ -269,7 +269,7 @@ private fun Rij(rij: BoomRij, gekozen: Boolean, onTik: (BoomRij) -> Unit, onKies
             .background(if (gekozen) LtcKleuren.vlak3 else if (rij.huidig) LtcKleuren.vlak2 else Color.Transparent)
             .drawBehind {
                 for (niveau in 1..rij.diepte) {
-                    val x = (INSPRINGEN * niveau + 10.dp).toPx()
+                    val x = (INSPRINGEN * niveau + 7.dp).toPx()
                     drawLine(LtcKleuren.lijn, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
                 }
             }

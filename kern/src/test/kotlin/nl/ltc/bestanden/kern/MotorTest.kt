@@ -105,6 +105,16 @@ class MotorTest {
         assertTrue(veilig.exists())
     }
 
+    @Test fun eenOpslagHeetGeenNul() {
+        val nul = File(proefMap(), "0").apply { mkdirs() }
+        val opslagen = ProefOpslagen(Opslag("telefoon", "Telefoon", nul))
+        assertEquals("Telefoon", opslagen.naamVan(nul))
+        assertEquals("Download", opslagen.naamVan(File(nul, "Download")))
+        val bron = File(nul, "a.txt").maak("a")
+        val uitkomst = PlanMaker(opslagen).verken(Opdracht.nieuw(Soort.VERPLAATS, listOf(bron.path), nul.path))
+        assertEquals("Dit staat al in Telefoon.", (uitkomst as Verkenning.Geweigerd).uitleg)
+    }
+
     @Test fun plannenDieGeweigerdWorden() {
         f("m/sub/x"); f("los")
         assertNotNull(o.weigering(Soort.KOPIEER, listOf(File(a, "m")), File(a, "m/sub")))

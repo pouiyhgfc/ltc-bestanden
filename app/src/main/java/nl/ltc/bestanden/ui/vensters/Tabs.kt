@@ -71,14 +71,14 @@ import nl.ltc.bestanden.ui.theme.LtcKleuren
 
 /** Een rij met een map of bestand buiten de boom, met de plek eronder. */
 @Composable
-fun PlekRij(pad: String, naam: String, isMap: Boolean, onder: String, onTik: () -> Unit, gewijzigd: Long = 0, grootte: Long = 0, rechts: @Composable () -> Unit = {}) {
+fun PlekRij(pad: String, naam: String, isMap: Boolean, onder: String, onTik: () -> Unit, gewijzigd: Long = 0, grootte: Long = 0, icoon: Int = R.drawable.ic_map, rechts: @Composable () -> Unit = {}) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onTik).heightIn(min = 60.dp).padding(start = 14.dp, end = 4.dp),
     ) {
         if (isMap) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(38.dp)) {
-                Icon(painterResource(R.drawable.ic_map), null, tint = LtcKleuren.tekst, modifier = Modifier.size(26.dp))
+                Icon(painterResource(icoon), null, tint = LtcKleuren.tekst, modifier = Modifier.size(26.dp))
             }
         } else {
             BestandPlaatje(pad, naam, gewijzigd, grootte)
@@ -203,7 +203,7 @@ fun OpslagScherm(model: AppModel) {
     Column(Modifier.fillMaxSize()) {
         Kop(if (map == HOOFDMAP) "Opslag" else naamVan(map), if (map == HOOFDMAP) null else ({ map = map.substringBeforeLast('/') })) {
             if (map != HOOFDMAP) Knop(R.drawable.ic_map, "Toon in Mappen", { model.toonInMappen(map) })
-            Knop(R.drawable.ic_ongedaan, "Opnieuw meten", { geteld = 0; keer++ })
+            Knop(R.drawable.ic_ververs, "Opnieuw meten", { geteld = 0; keer++ })
         }
         LazyColumn(Modifier.fillMaxSize()) {
             if (map == HOOFDMAP) {
@@ -216,7 +216,7 @@ fun OpslagScherm(model: AppModel) {
                     }
                 }
                 item(key = "bak") {
-                    PlekRij(HOOFDMAP, "Prullenbak", true, "Leegmaken geeft ruimte terug", { model.venster = Venster.Prullenbak })
+                    PlekRij(HOOFDMAP, "Prullenbak", true, "Leegmaken geeft ruimte terug", { model.venster = Venster.Prullenbak }, icoon = R.drawable.ic_verwijderen)
                 }
             }
             val grootste = inhoud.firstOrNull()?.second?.coerceAtLeast(1) ?: 1
