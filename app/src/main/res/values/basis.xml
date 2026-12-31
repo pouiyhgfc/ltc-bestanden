@@ -2,6 +2,7 @@
 <resources>
     <color name="zwart">#000000</color>
     <string name="app_name">LTC Bestanden</string>
+    <string name="speler_naam">LTC Speler</string>
     <!-- Alleen voor het opstartmoment; de rest van het uiterlijk komt uit LtcTheme (Compose). -->
     <style name="Theme.LtcBestanden" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/zwart</item>

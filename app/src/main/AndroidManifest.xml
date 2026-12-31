@@ -34,6 +34,20 @@
             </intent-filter>
         </activity>
 
+        <!-- De videospeler. Staat ook bij "Openen met" in andere apps. Bij draaien loopt de video gewoon door. -->
+        <activity
+            android:name=".speler.SpelerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/speler_naam">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="video/*" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".motor.OpdrachtDienst"
             android:exported="false"

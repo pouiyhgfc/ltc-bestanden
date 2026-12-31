@@ -2,9 +2,10 @@ package nl.ltc.bestanden.ui
 
 import android.app.Application
 import android.content.Context
-import android.os.FileObserver
+import android.os.Environment
 import android.os.SystemClock
 import android.util.Log
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -15,20 +16,19 @@ import androidx.lifecycle.viewModelScope
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nl.ltc.bestanden.kern.Boom
 import nl.ltc.bestanden.kern.BoomRij
 import nl.ltc.bestanden.kern.Conflict
+import nl.ltc.bestanden.kern.Item
 import nl.ltc.bestanden.kern.Keuze
+import nl.ltc.bestanden.kern.MapInhoud
 import nl.ltc.bestanden.kern.MapLezer
 import nl.ltc.bestanden.kern.Opdracht
 import nl.ltc.bestanden.kern.Plan
@@ -39,6 +39,9 @@ import nl.ltc.bestanden.kern.Verkenning
 import nl.ltc.bestanden.kern.Weergave
 import nl.ltc.bestanden.kern.ligtIn
 import nl.ltc.bestanden.ltc
+import nl.ltc.bestanden.openen.BestandSoort
+import nl.ltc.bestanden.openen.soortVan
+import nl.ltc.bestanden.veranderingenIn
 
 /** Wat er over de tabs heen ligt. */
 sealed interface Venster {
@@ -53,27 +56,29 @@ sealed interface Venster {
 }
 
 /** Eén van de twee panelen. */
-class Paneel(val nummer: Int, private val scope: CoroutineScope, private val bewaard: android.content.SharedPreferences, weergave: Weergave) {
+class Paneel(val nummer: Int, private val scope: CoroutineScope, private val bewaard: android.content.SharedPreferences, weergave: Weergave) : Selectie() {
     val boom = Boom(MapLezer(), weergave)
-    var gekozen by mutableStateOf(emptySet<String>())
-        private set
 
     /** Hierheen springen zodra de lijst in beeld is. */
     var scrolNaar by mutableStateOf<String?>(null)
-    private var kijker: FileObserver? = null
-    private val wijziging = MutableSharedFlow<String>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    @OptIn(FlowPreview::class)
     suspend fun begin(app: nl.ltc.bestanden.BestandenApp) {
         val open = bewaard.getString("open$nummer", "").orEmpty().split('\u0000').filter { it.isNotEmpty() }
         boom.begin(app.opslagen.alle(), open, bewaard.getString("huidig$nummer", null))
         // verder waar je was, niet bovenaan
         boom.staat.value.let { nu -> if (nu.rijen.none { it.huidig && it.soort == RijSoort.OPSLAG }) scrolNaar = nu.huidigeMap }
-        // meteen, want Android kan de app sluiten zonder het te zeggen; gelijke waarden schrijft hij niet opnieuw
-        scope.launch { boom.staat.collect { bewaar(it.huidigeMap) } }
-        scope.launch { boom.staat.distinctUntilChangedBy { it.huidigeMap }.collect { volg(it.huidigeMap) } }
-        // even wachten: een andere app schrijft vaak veel bestanden achter elkaar
-        scope.launch { wijziging.debounce(500).collect { boom.ververs(listOf(it)) } }
+        scope.launch {
+            boom.staat.collect {
+                // meteen, want Android kan de app sluiten zonder het te zeggen; gelijke waarden schrijft hij niet opnieuw
+                bewaar(it.huidigeMap)
+                beperkTot(it.rijen.map(BoomRij::pad))
+            }
+        }
+        scope.launch {
+            boom.staat.map { it.huidigeMap }.distinctUntilChanged().collectLatest { map ->
+                if (map.isNotEmpty()) veranderingenIn(map).collect { boom.ververs(listOf(map)) }
+            }
+        }
     }
 
     private fun bewaar(huidig: String) = bewaard.edit {
@@ -81,36 +86,39 @@ class Paneel(val nummer: Int, private val scope: CoroutineScope, private val bew
         putString("huidig$nummer", huidig)
     }
 
-    fun kies(pad: String) {
-        gekozen = if (pad in gekozen) gekozen - pad else gekozen + pad
+    override fun alles(): List<String> = boom.staat.value.let { staat ->
+        staat.rijen.filter { it.soort != RijSoort.MELDING && it.pad.substringBeforeLast('/') == staat.huidigeMap }.map { it.pad }
     }
 
-    fun kiesNiets() {
-        gekozen = emptySet()
+    override fun alleenBestanden(paden: List<String>) = boom.staat.value.rijen.filter { it.pad in paden }.all { it.soort == RijSoort.BESTAND }
+}
+
+/** De downloadmap als lijst. */
+class Downloads(private val lezer: MapLezer = MapLezer()) : Selectie() {
+    val map: String = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).path
+
+    /** null zolang er nog niet gelezen is */
+    var items by mutableStateOf<List<Item>?>(null)
+        private set
+    var soort by mutableStateOf<BestandSoort?>(null)
+        private set
+    var grootsteEerst by mutableStateOf(false)
+    val soorten by derivedStateOf { items.orEmpty().mapNotNullTo(HashSet()) { if (it.isMap) null else soortVan(it.naam) } }
+    val getoond by derivedStateOf { items.orEmpty().filter { soort == null || (!it.isMap && soortVan(it.naam) == soort) } }
+
+    suspend fun ververs(weergave: Weergave) {
+        items = withContext(Dispatchers.IO) { (lezer.lees(File(map), weergave) as? MapInhoud.Goed)?.items.orEmpty() }
+        toonSoort(soort.takeIf { it in soorten })
     }
 
-    fun kiesAlles(paden: Collection<String>) {
-        gekozen = gekozen + paden
+    fun toonSoort(nieuw: BestandSoort?) {
+        soort = nieuw
+        beperkTot(alles())
     }
 
-    /** Wat er niet meer is of dichtgeklapt is, blijft niet ongezien gekozen. */
-    fun ruimKeuzeOp(rijen: List<BoomRij>) {
-        if (gekozen.isEmpty()) return
-        val zichtbaar = rijen.mapTo(HashSet()) { it.pad }
-        val over = gekozen.filterTo(HashSet()) { it in zichtbaar }
-        if (over.size != gekozen.size) gekozen = over
-    }
+    override fun alles() = getoond.map { it.pad }
 
-    private fun volg(map: String) {
-        kijker?.stopWatching()
-        if (map.isEmpty()) return
-        val wat = FileObserver.CREATE or FileObserver.DELETE or FileObserver.MOVED_FROM or FileObserver.MOVED_TO or FileObserver.CLOSE_WRITE
-        kijker = object : FileObserver(File(map), wat) {
-            override fun onEvent(event: Int, path: String?) {
-                wijziging.tryEmit(map)
-            }
-        }.apply { startWatching() }
-    }
+    override fun alleenBestanden(paden: List<String>) = getoond.filter { it.pad in paden }.none { it.isMap }
 }
 
 class AppModel(app: Application) : AndroidViewModel(app) {
@@ -139,8 +147,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         private set
     private var begonnen: Job? = null
 
+    val downloads = Downloads()
+
+    /** De lijst waar je nu in kiest. */
+    val selectie: Selectie get() = if (tab == Tab.DOWNLOADS) downloads else paneel
+
     val paneel: Paneel get() = panelen[actief]
-    val ander: Paneel get() = panelen[1 - actief]
+
+    /** Waar kopiëren en verplaatsen als eerste heen wijst. */
+    val voorstel: String get() = (if (tab == Tab.DOWNLOADS) paneel else panelen[1 - actief]).boom.staat.value.huidigeMap
 
     /** Pas als er toegang is. */
     fun begin() {
@@ -152,7 +167,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             klaar = true
             launch { opslagen.lijst.collect { lijst -> panelen.forEach { it.boom.zetOpslagen(lijst) } } }
             launch { motor.gewijzigd.collect { mappen -> panelen.forEach { it.boom.ververs(mappen) } } }
-            for (p in panelen) launch { p.boom.staat.collect { p.ruimKeuzeOp(it.rijen) } }
             launch {
                 motor.bericht.collectLatest { bericht ->
                     // met problemen erbij blijft hij staan tot je hem wegtikt
@@ -195,9 +209,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val duur = SystemClock.elapsedRealtime() - start
                 if (duur > 100) Log.i("LTC", "map geopend in $duur ms")
             }
-            rij.naam.endsWith(".zip", ignoreCase = true) -> venster = Venster.ZipBestand(rij.pad)
-            else -> open(rij.pad)
+            else -> tikBestand(rij.pad, open)
         }
+    }
+
+    fun tikBestand(pad: String, open: (String) -> Unit) {
+        if (soortVan(pad) == BestandSoort.ZIP) venster = Venster.ZipBestand(pad) else open(pad)
     }
 
     fun toonInMappen(pad: String) {
@@ -211,11 +228,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Zonder dingen die al in een gekozen map zitten. */
-    fun gekozenPaden(): List<String> = paneel.gekozen.let { alles -> alles.filter { pad -> alles.none { it != pad && pad.ligtIn(it) } } }
+    fun gekozenPaden(): List<String> = selectie.gekozen.let { alles -> alles.filter { pad -> alles.none { it != pad && pad.ligtIn(it) } } }
 
     fun verwijderGekozen() {
         motor.verwijder(gekozenPaden())
-        paneel.kiesNiets()
+        selectie.kiesNiets()
     }
 
     fun vraagDoel(soort: Soort) {
@@ -239,7 +256,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun start(opdracht: Opdracht, keuzes: Map<Conflict, Keuze>, plan: Plan? = null) {
         motor.start(opdracht, keuzes, plan)
-        paneel.kiesNiets()
+        selectie.kiesNiets()
         venster = null
     }
 

@@ -9,13 +9,14 @@ import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import java.io.File
+import nl.ltc.bestanden.speler.SpelerActivity
 import java.util.Locale
 
 enum class BestandSoort { BEELD, FILM, MUZIEK, DOCUMENT, ZIP, APP, OVERIG }
 
 private val DOCUMENTEN = setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "txt", "md", "csv", "rtf", "epub")
 private val BEELDEN = setOf("jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "avif", "bmp", "dng")
-private val FILMS = setOf("mp4", "mov", "mkv", "webm", "3gp", "avi", "m4v")
+private val FILMS = setOf("mp4", "mov", "mkv", "webm", "3gp", "avi", "m4v", "mpg", "mpeg", "flv")
 private val MUZIEK = setOf("mp3", "m4a", "flac", "wav", "ogg", "opus", "aac", "amr")
 
 fun extensie(naam: String): String = naam.substringAfterLast('.', "").lowercase(Locale.ROOT)
@@ -39,10 +40,15 @@ private fun mime(naam: String): String = when (val e = extensie(naam)) {
 
 private fun Context.adres(pad: String): Uri = FileProvider.getUriForFile(this, "$packageName.bestanden", File(pad))
 
-/** [kies]: altijd vragen met welke app. */
+/** Een video gaat naar de eigen speler. [kies]: altijd vragen met welke app. */
 fun Context.openBestand(pad: String, kies: Boolean = false) {
+    if (!kies && soortVan(pad) == BestandSoort.FILM) return startActivity(Intent(this, SpelerActivity::class.java).setData(Uri.fromFile(File(pad))))
+    openMet(adres(pad), mime(pad), kies)
+}
+
+fun Context.openMet(adres: Uri, soort: String, kies: Boolean) {
     val vraag = Intent(Intent.ACTION_VIEW)
-        .setDataAndType(adres(pad), mime(pad))
+        .setDataAndType(adres, soort)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
         startActivity(if (kies) Intent.createChooser(vraag, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) else vraag)

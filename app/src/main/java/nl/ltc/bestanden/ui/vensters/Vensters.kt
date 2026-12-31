@@ -99,7 +99,7 @@ fun VensterInhoud(model: AppModel, venster: Venster) {
         is Venster.Hernoem -> {
             val pad = venster.pad
             NaamScherm("Hernoemen", leesbaarPad(pad.substringBeforeLast('/')), naamVan(pad), "Hernoem", { model.motor.naamFout(pad.substringBeforeLast('/'), it) }, sluit) { naam ->
-                model.motor.hernoem(pad, naam).also { if (it == null) model.paneel.kiesNiets() }
+                model.motor.hernoem(pad, naam).also { if (it == null) model.selectie.kiesNiets() }
             }
         }
         is Venster.Eigenschappen -> EigenschappenScherm(venster.paden, sluit)
@@ -121,7 +121,7 @@ private fun DoelScherm(model: AppModel, venster: Venster.Doel, sluit: () -> Unit
     val wat = if (venster.soort == Soort.VERPLAATS) "Verplaats" else "Kopieer"
     LaunchedEffect(boom) {
         boom.begin(model.opslagen.alle(), emptyList(), null)
-        boom.toon(model.ander.boom.staat.value.huidigeMap)
+        boom.toon(model.voorstel)
         val plek = boom.staat.value.rijen.filter { it.soort != RijSoort.BESTAND }.indexOfFirst { it.huidig }
         if (plek > 3) lijst.scrollToItem(plek - 3)
         // een nieuwe map die hier gemaakt is

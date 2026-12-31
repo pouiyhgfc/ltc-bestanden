@@ -57,6 +57,7 @@ import nl.ltc.bestanden.kern.RijSoort
 import nl.ltc.bestanden.kern.Soort
 import nl.ltc.bestanden.openen.deelBestanden
 import nl.ltc.bestanden.openen.openBestand
+import nl.ltc.bestanden.ui.downloads.DownloadsScherm
 import nl.ltc.bestanden.ui.mappen.MappenScherm
 import nl.ltc.bestanden.ui.theme.LtcKleuren
 import nl.ltc.bestanden.ui.vensters.FavorietenScherm
@@ -79,13 +80,13 @@ fun LtcApp() {
     VraagMelding(model)
 
     val tabs = rememberSaveableStateHolder()
-    val kiest = model.tab == Tab.MAPPEN && model.paneel.gekozen.isNotEmpty()
+    val kiest = (model.tab == Tab.MAPPEN || model.tab == Tab.DOWNLOADS) && model.selectie.gekozen.isNotEmpty()
     // de laatste die hier staat en aan is, krijgt de terugknop
     val staat by model.paneel.boom.staat.collectAsStateWithLifecycle()
     val opWortel = staat.rijen.any { it.soort == RijSoort.OPSLAG && it.pad == staat.huidigeMap }
     BackHandler(model.tab == Tab.MAPPEN && !opWortel) { model.paneel.boom.terug() }
     BackHandler(model.tab != Tab.MAPPEN) { model.gaNaar(Tab.MAPPEN) }
-    BackHandler(kiest) { model.paneel.kiesNiets() }
+    BackHandler(kiest) { model.selectie.kiesNiets() }
 
     Box(Modifier.fillMaxSize().background(LtcKleuren.vlak0)) {
         Column(Modifier.fillMaxSize()) {
@@ -95,6 +96,7 @@ fun LtcApp() {
                     tabs.SaveableStateProvider(model.tab.name) {
                         when (model.tab) {
                             Tab.MAPPEN -> MappenScherm(model)
+                            Tab.DOWNLOADS -> DownloadsScherm(model)
                             Tab.FAVORIETEN -> FavorietenScherm(model)
                             Tab.ZOEKEN -> ZoekScherm(model)
                             Tab.OPSLAG -> OpslagScherm(model)
@@ -165,16 +167,14 @@ private fun KeuzeBalk(model: AppModel) = Balk {
     val context = LocalContext.current
     var meer by remember { mutableStateOf(false) }
     val paden = model.gekozenPaden()
-    val staat by model.paneel.boom.staat.collectAsStateWithLifecycle()
-    BalkKnop(R.drawable.ic_sluiten, aantalTekst(paden.size), LtcKleuren.accent) { model.paneel.kiesNiets() }
+    BalkKnop(R.drawable.ic_sluiten, aantalTekst(paden.size), LtcKleuren.accent) { model.selectie.kiesNiets() }
     BalkKnop(R.drawable.ic_kopie, "Kopieer") { model.vraagDoel(Soort.KOPIEER) }
     BalkKnop(R.drawable.ic_verplaats, "Verplaats") { model.vraagDoel(Soort.VERPLAATS) }
     BalkKnop(R.drawable.ic_verwijderen, "Verwijder") { model.verwijderGekozen() }
     Box(Modifier.weight(1f)) {
         Row { BalkKnop(R.drawable.ic_meer, "Meer") { meer = true } }
         DropdownMenu(meer, { meer = false }, containerColor = LtcKleuren.vlak3) {
-            val gekozen = staat.rijen.filter { it.pad in paden }
-            val alleenBestanden = gekozen.all { it.soort == RijSoort.BESTAND }
+            val alleenBestanden = model.selectie.alleenBestanden(paden)
             @Composable
             fun keuze(tekst: String, wat: () -> Unit) = DropdownMenuItem(
                 text = { Text(tekst, style = MaterialTheme.typography.titleSmall, color = LtcKleuren.tekst) },
@@ -186,13 +186,10 @@ private fun KeuzeBalk(model: AppModel) = Balk {
             if (paden.size == 1 && !alleenBestanden) {
                 keuze(if (paden.single() in model.favorieten) "Uit favorieten" else "Bij favorieten") {
                     model.wisselFavoriet(paden.single())
-                    model.paneel.kiesNiets()
+                    model.selectie.kiesNiets()
                 }
             }
-            keuze("Alles in deze map") {
-                val map = staat.huidigeMap
-                model.paneel.kiesAlles(staat.rijen.filter { it.soort != RijSoort.MELDING && it.pad.substringBeforeLast('/') == map }.map { it.pad })
-            }
+            keuze(if (model.tab == Tab.DOWNLOADS) "Alles in deze lijst" else "Alles in deze map") { model.selectie.kiesAlles() }
             keuze("Eigenschappen") { model.venster = Venster.Eigenschappen(paden) }
         }
     }

@@ -132,11 +132,17 @@ def klaarzetten():
     open(f"{w}/Documents/School/rooster.txt", "w").write("rooster")
     with zipfile.ZipFile(f"{w}/Download/Pakket.zip", "w") as z:
         z.writestr("leesmij.txt", "hallo"); z.writestr("map/diep.txt", "diep")
+    # twee echte video's: een lange liggende met een lopende klok in beeld, en een korte staande
+    for naam, maat, duur in (("Proefvideo", "1280x720", 240), ("Staand", "720x1280", 20)):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=s={maat}:r=25:d={duur}", "-f", "lavfi", "-i", f"sine=440:d={duur}", "-c:v", "libx264", "-preset", "ultrafast",
+                        "-pix_fmt", "yuv420p", "-g", "50", "-c:a", "aac", "-shortest", f"{w}/Download/{naam}.mp4"], check=True)
+    open(f"{w}/Download/Oud verslag.pdf", "w").write("oud")
     for d in os.listdir(w):
         adb("push", f"{w}/{d}", f"{S}/", tijd=600)
     # rechtstreeks op schijf, anders duurt het minuten
     sh("mkdir -p /data/media/0/Download/Veel && cd /data/media/0/Download/Veel && for i in $(seq 1 10000); do echo -n > bestand$i.txt; done; chown -R media_rw:media_rw /data/media/0/Download/Veel", tijd=600)
     sh(f"dd if=/dev/urandom of={S}/Download/film.mp4 bs=1048576 count=900", tijd=600)
+    sh(f"touch -t 202601151200 '{S}/Download/Oud verslag.pdf'")
     sh(f"content call --method scan_volume --uri content://media --arg external_primary", tijd=300)
     sh("settings put system screen_off_timeout 1800000; settings put global hide_error_dialogs 1; settings put global window_animation_scale 1; logcat -c")
 
@@ -264,6 +270,51 @@ def zoeken():
     zeker(vind("laptop", True) is not None, "fotomap laat de laptopregel zien")
 
 
+def tijden():
+    return [int(m) * 60 + int(s) for m, s in re.findall(r'text="(\d+):(\d\d)"', boom())]
+
+
+def downloads():
+    tik("Downloads"); time.sleep(1.5); beeld("30-downloads")
+    zeker(vind("Vandaag") is not None, "downloads staan per dag")
+    tik("Documenten"); time.sleep(1); beeld("31-downloads-documenten")
+    zeker(vind("Oud verslag.pdf") is not None and vind("Januari 2026") is not None and vind("Proefvideo.mp4") is None, "filter toont alleen documenten, met de maand erboven")
+    sh(f"echo nieuw > {S}/Download/Vers.txt"); time.sleep(3)
+    zeker(vind("Vers.txt") is not None, "een nieuwe download verschijnt vanzelf")
+    tik("Oud verslag.pdf kiezen"); beeld("32-downloads-gekozen"); tik("Verwijder"); time.sleep(1)
+    zeker(not is_er("Download/Oud verslag.pdf") and vind("Oud verslag.pdf") is None, "verwijderen vanuit downloads")
+    tik("Terugzetten"); time.sleep(2)
+    zeker(lees("Download/Oud verslag.pdf") == "oud" and vind("Oud verslag.pdf") is not None, "teruggezet vanuit downloads")
+    tik("Alles"); tik("Grootste"); time.sleep(1); beeld("33-downloads-grootste")
+    a, b = vind("film.mp4"), vind("Proefvideo.mp4")
+    zeker(a and b and a[1] < b[1], "grootste eerst"); tik("Nieuwste")
+
+
+def speler():
+    midden = lambda: sh("input tap 1200 540")
+    tik("Downloads"); tik("Video's"); beeld("40-videos"); rij("Proefvideo.mp4"); time.sleep(7); beeld("41-speelt")
+    zeker("SpelerActivity" in sh("dumpsys activity activities | grep -m1 topResumedActivity"), "video opent in de eigen speler")
+    midden(); time.sleep(0.8); beeld("42-bediening"); midden(); time.sleep(1)
+    t = tijden(); print("tijd en duur:", t)
+    zeker(len(t) == 2 and t[0] >= 2 and t[1] == 240, "video loopt echt en kan op pauze")
+    tik("10 seconden vooruit"); u = tijden()
+    zeker(len(u) == 2 and 8 <= u[0] - t[0] <= 12, f"10 seconden vooruit ({t[0]} -> {u[0]})")
+    sh("input tap 1200 960"); time.sleep(1); u = tijden(); beeld("43-halverwege")
+    zeker(len(u) == 2 and 90 <= u[0] <= 150, f"schuifbalk springt naar het midden ({u})")
+    tik("Draaien"); time.sleep(2); beeld("44-gedraaid")
+    terug(); time.sleep(1); rij("Proefvideo.mp4"); time.sleep(2.5); beeld("45-verder")
+    sh("input tap 1200 540"); time.sleep(1); v = tijden()
+    zeker(len(v) == 2 and v[0] >= u[0] - 2 and vind("Vanaf het begin") is not None, f"gaat verder waar je was ({v})")
+    terug(); time.sleep(1); rij("Staand.mp4"); time.sleep(4); beeld("46-staand"); terug(); time.sleep(1)
+    rij("film.mp4"); time.sleep(3); beeld("47-kapot"); zeker(vind("Probeer een andere app") is not None, "kapotte video geeft uitleg"); terug(); time.sleep(1); tik("Alles")
+    lijst = sh("cmd package query-activities --brief -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/1")
+    zeker(f"{PKG}/nl.ltc.bestanden.speler.SpelerActivity" in lijst, "andere apps kunnen de speler kiezen")
+    nummer = re.search(r"_id=(\d+)", sh("content query --uri content://media/external/video/media --projection _id --where \"_display_name='Proefvideo.mp4'\""))
+    sh(f"am start -W -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/{nummer.group(1)} -n {PKG}/nl.ltc.bestanden.speler.SpelerActivity"); time.sleep(5)
+    sh("input tap 1200 540"); time.sleep(0.8); sh("input tap 1200 540"); time.sleep(1); beeld("48-van-buiten"); t = tijden()
+    zeker(vind("Proefvideo.mp4") is not None and len(t) == 2 and t[0] >= 1, f"speelt een video uit een andere app ({t})"); terug(); time.sleep(1); start(); tik("Mappen")
+
+
 def opslag():
     tik("Opslag"); time.sleep(6); beeld("19-opslag")
     zeker(vind("Download") is not None, "opslag gemeten"); tik("Download"); time.sleep(1); beeld("20-opslag-download"); terug(); tik("Mappen")
@@ -315,7 +366,7 @@ def groot(doden):
 
 klaarzetten()
 for naam, f in [("toegang", toegang), ("bladeren", bladeren), ("veel bestanden", veel), ("verplaatsen", verplaatsen), ("verwijderen", verwijderen),
-                ("zip", uitpakken), ("nieuwe map", nieuwe_map), ("fotolijst", fotolijst), ("zoeken", zoeken), ("opslag", opslag),
+                ("zip", uitpakken), ("nieuwe map", nieuwe_map), ("fotolijst", fotolijst), ("zoeken", zoeken), ("downloads", downloads), ("speler", speler), ("opslag", opslag),
                 ("instellingen", instellingen), ("liggend", liggend), ("afgeschoten 1", groot(True)), ("afgeschoten 2", groot(True)), ("afgeschoten 3", groot(True)), ("scherm uit", groot(False))]:
     stap(naam, f)
 crash = sh("logcat -d -b crash")

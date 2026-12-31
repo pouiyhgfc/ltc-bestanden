@@ -36,9 +36,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import nl.ltc.bestanden.Miniatuur
@@ -162,9 +164,9 @@ fun Vinkje(aan: Boolean, modifier: Modifier = Modifier) {
 
 /** Het plaatje voor een bestand: de foto zelf, of een icoon voor de soort. */
 @Composable
-fun BestandPlaatje(pad: String, naam: String, gewijzigd: Long, grootte: Long) {
+fun BestandPlaatje(pad: String, naam: String, gewijzigd: Long, grootte: Long, maat: Dp = 38.dp) {
     val soort = soortVan(naam)
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(38.dp)) {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(maat)) {
         Icon(
             painterResource(
                 when (soort) {
@@ -186,7 +188,7 @@ fun BestandPlaatje(pad: String, naam: String, gewijzigd: Long, grootte: Long) {
                 model = remember(pad, gewijzigd, grootte) { Miniatuur(pad, gewijzigd, grootte, soort == BestandSoort.FILM) },
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(7.dp)),
+                modifier = Modifier.size(maat).clip(RoundedCornerShape(7.dp)),
             )
         }
     }
@@ -208,6 +210,15 @@ private val DATUM = DateTimeFormatter.ofPattern("d MMM yyyy", NEDERLANDS)
 @Composable
 fun datumTekst(moment: Long): String {
     return remember(moment) { DATUM.format(Instant.ofEpochMilli(moment).atZone(ZoneId.systemDefault())) }
+}
+
+private val TIJD = DateTimeFormatter.ofPattern("HH:mm", NEDERLANDS)
+
+/** Vandaag en gisteren de tijd, anders de datum. */
+@Composable
+fun momentTekst(moment: Long): String {
+    val tijd = Instant.ofEpochMilli(moment).atZone(ZoneId.systemDefault())
+    return if (tijd.toLocalDate() >= LocalDate.now().minusDays(1)) TIJD.format(tijd) else datumTekst(moment)
 }
 
 fun naamVan(pad: String): String = when {
