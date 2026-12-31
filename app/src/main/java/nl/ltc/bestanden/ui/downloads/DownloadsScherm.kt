@@ -158,7 +158,7 @@ private fun DownloadRij(item: Item, gekozen: Boolean, onTik: (Item) -> Unit, onK
             BestandPlaatje(item.pad, item.naam, item.gewijzigd, item.grootte, maat = 52.dp)
         }
         Column(Modifier.weight(1f).padding(start = 12.dp, top = 8.dp, bottom = 8.dp)) {
-            Text(item.naam, style = MaterialTheme.typography.bodyMedium, color = LtcKleuren.tekst, maxLines = 2, overflow = TextOverflow.MiddleEllipsis)
+            Text(item.naam, style = MaterialTheme.typography.bodyMedium, color = LtcKleuren.tekst, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 "${if (item.isMap) "Map" else grootteTekst(item.grootte)}  ·  ${momentTekst(item.gewijzigd)}",
                 style = MaterialTheme.typography.labelMedium,

@@ -144,7 +144,7 @@ def klaarzetten():
     sh(f"dd if=/dev/urandom of={S}/Download/film.mp4 bs=1048576 count=900", tijd=600)
     sh(f"touch -t 202601151200 '{S}/Download/Oud verslag.pdf'")
     sh(f"content call --method scan_volume --uri content://media --arg external_primary", tijd=300)
-    sh("settings put system screen_off_timeout 1800000; settings put global hide_error_dialogs 1; settings put global window_animation_scale 1; logcat -c")
+    sh("settings put system screen_off_timeout 1800000; settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed; settings put global window_animation_scale 1; logcat -c")
 
 
 def stap(naam, f):
@@ -270,6 +270,13 @@ def zoeken():
     zeker(vind("laptop", True) is not None, "fotomap laat de laptopregel zien")
 
 
+def kleurrijk():
+    """Is er echt beeld? Het testbeeld heeft felle kleuren; de bediening niet."""
+    b = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", binair=True))).convert("RGB").resize((96, 96))
+    fel = sum(max(p) - min(p) > 120 for p in b.getdata()) / 96 / 96
+    return fel
+
+
 def tijden():
     return [int(m) * 60 + int(s) for m, s in re.findall(r'text="(\d+):(\d\d)"', boom())]
 
@@ -292,7 +299,9 @@ def downloads():
 
 def speler():
     midden = lambda: sh("input tap 1200 540")
-    tik("Downloads"); tik("Video's"); beeld("40-videos"); rij("Proefvideo.mp4"); time.sleep(7); beeld("41-speelt")
+    tik("Downloads"); tik("Video's"); beeld("40-videos"); sh("logcat -c"); rij("Proefvideo.mp4"); time.sleep(7); beeld("41-speelt")
+    fel = kleurrijk(); zeker(fel > 0.3, f"video is te zien ({fel:.0%} van het scherm is fel gekleurd)")
+    open("uitslag/video.txt", "w").write(sh("logcat -d | grep -iE 'exo|codec|speler|surface' | tail -150"))
     zeker("SpelerActivity" in sh("dumpsys activity activities | grep -m1 topResumedActivity"), "video opent in de eigen speler")
     midden(); time.sleep(0.8); beeld("42-bediening"); midden(); time.sleep(1)
     t = tijden(); print("tijd en duur:", t)
