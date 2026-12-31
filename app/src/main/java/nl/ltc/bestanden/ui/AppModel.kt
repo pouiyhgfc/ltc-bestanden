@@ -69,14 +69,16 @@ class Paneel(val nummer: Int, private val scope: CoroutineScope, private val bew
         boom.begin(app.opslagen.alle(), open, bewaard.getString("huidig$nummer", null))
         // verder waar je was, niet bovenaan
         boom.staat.value.let { nu -> if (nu.rijen.none { it.huidig && it.soort == RijSoort.OPSLAG }) scrolNaar = nu.huidigeMap }
+        // meteen, want Android kan de app sluiten zonder het te zeggen; gelijke waarden schrijft hij niet opnieuw
+        scope.launch { boom.staat.collect { bewaar(it.huidigeMap) } }
         scope.launch { boom.staat.distinctUntilChangedBy { it.huidigeMap }.collect { volg(it.huidigeMap) } }
         // even wachten: een andere app schrijft vaak veel bestanden achter elkaar
         scope.launch { wijziging.debounce(500).collect { boom.ververs(listOf(it)) } }
     }
 
-    fun bewaar() = bewaard.edit {
+    private fun bewaar(huidig: String) = bewaard.edit {
         putString("open$nummer", boom.openMappen().joinToString("\u0000"))
-        putString("huidig$nummer", boom.staat.value.huidigeMap)
+        putString("huidig$nummer", huidig)
     }
 
     fun kies(pad: String) {
@@ -172,14 +174,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun bewaar() {
-        if (!klaar) return
-        panelen.forEach { it.bewaar() }
-        bewaard.edit { putInt("actief", actief) }
-    }
-
     fun wordActief(nummer: Int) {
+        if (nummer == actief) return
         actief = nummer
+        bewaard.edit { putInt("actief", nummer) }
     }
 
     fun gaNaar(nieuw: Tab) {

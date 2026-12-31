@@ -101,8 +101,7 @@ def start():
 
 
 def stop():
-    """Eerst naar het beginscherm, zoals iemand doet; daarna is het proces weg."""
-    sh("input keyevent 3"); time.sleep(1)
+    """Zonder waarschuwing, zoals Xiaomi dat kan doen."""
     sh(f"am force-stop {PKG}")
 
 
@@ -139,7 +138,7 @@ def klaarzetten():
     sh("mkdir -p /data/media/0/Download/Veel && cd /data/media/0/Download/Veel && for i in $(seq 1 10000); do echo -n > bestand$i.txt; done; chown -R media_rw:media_rw /data/media/0/Download/Veel", tijd=600)
     sh(f"dd if=/dev/urandom of={S}/Download/film.mp4 bs=1048576 count=900", tijd=600)
     sh(f"content call --method scan_volume --uri content://media --arg external_primary", tijd=300)
-    sh("settings put system screen_off_timeout 1800000; settings put global window_animation_scale 1; logcat -c")
+    sh("settings put system screen_off_timeout 1800000; settings put global hide_error_dialogs 1; settings put global window_animation_scale 1; logcat -c")
 
 
 def stap(naam, f):
@@ -321,5 +320,7 @@ for naam, f in [("toegang", toegang), ("bladeren", bladeren), ("veel bestanden",
     stap(naam, f)
 crash = sh("logcat -d -b crash")
 open("uitslag/crash.txt", "w").write(crash)
+vast = [r for r in sh("logcat -d -b events -s am_anr am_crash").splitlines() if PKG in r]
+zeker(not vast, "app nooit vastgelopen " + " ".join(vast)[:300])
 zeker(PKG not in crash.replace("Process: " + PKG + " has been killed", ""), "geen enkele crash")
 print("\nEINDE:", "alles goed" if not fouten else f"{len(fouten)} fout: " + "; ".join(fouten))

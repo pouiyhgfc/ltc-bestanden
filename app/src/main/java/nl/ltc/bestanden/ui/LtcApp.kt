@@ -76,7 +76,6 @@ fun LtcApp() {
         model.begin()
         eigenaar.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { model.inBeeld() }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.bewaar() }
     VraagMelding(model)
 
     val tabs = rememberSaveableStateHolder()
