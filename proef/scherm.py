@@ -309,23 +309,26 @@ def draaistand():
     return " ".join(sh("dumpsys window displays | grep -oE 'mUserRotation=[A-Z_0-9]+|mRotation=[A-Z_0-9]+|mLastOrientation=[-0-9]+|mUserRotationMode=[A-Z_]+' | sort -u").split())
 
 
-def beeldproef():
-    for keer, (naam, vlak) in enumerate([("Proefvideo", 2), ("Chip", 2), ("Proefvideo", 1), ("Chip", 1), ("Proefvideo", 2)]):
-        sh("logcat -c"); sh(f"am start -n {PKG}/nl.ltc.bestanden.speler.SpelerActivity -d file://{S}/Download/{naam}.mp4 --ei vlak {vlak}"); uit = []
-        def meet(wat):
-            uit.append(f"{wat} {kleurrijk():.2f}"); beeld(f"4{keer}-{naam}-{vlak}-{wat}"); sh(f"log -t LTCMEET 'FOTO {wat} {uit[-1]}'")
-        time.sleep(4); meet("4s"); time.sleep(5); meet("9s"); time.sleep(4); meet("13s")
-        sh("input tap 1200 540"); time.sleep(1); meet("bediening")
-        print(f"{naam} vlak {vlak}:", ", ".join(uit), "| draaistand", draaistand())
-        print(sh("logcat -d -s LTCMEET | cut -c32-"))
-        terug(); time.sleep(3); print("terug, draaistand", draaistand(), sh("dumpsys window displays | grep -iE 'mDeferredRotation|WaitingForConfig|mCurrentFocus|orientationSource|fixedRotation' | head -8"))
-        beeld(f"4{keer}-na-terug")
+def uit_de_video():
+    terug(); t = time.time()
+    while time.time() - t < 6 and "mRotation=ROTATION_0" not in draaistand():
+        time.sleep(0.5)
+    zeker("mRotation=ROTATION_0" in draaistand(), f"scherm weer rechtop na de video ({time.time() - t:.1f} s)")
+    if "mRotation=ROTATION_0" not in draaistand():
+        beeld("49-blijft-liggen"); print(draaistand(), sh("dumpsys window displays | grep -iE 'Deferred|mCurrentFocus|OrientationSource|frozen|transit' | head -20; dumpsys activity activities | grep -E 'topResumed|requestedOrientation' | head"))
 
 
 def speler():
     midden = lambda: sh("input tap 1200 540")
     tik("Downloads"); tik("Video's"); beeld("40-videos"); sh("logcat -c"); rij("Proefvideo.mp4"); time.sleep(7); beeld("41-speelt")
-    fel = kleurrijk(); zeker(fel > 0.3, f"video is te zien ({fel:.0%} van het scherm is fel gekleurd)")
+    # de grafische software van deze nagebootste telefoon laat het beeld soms weg terwijl de app het wel aanlevert
+    # (gemeten op 1 jan 2027, met beide soorten beeldvlak); daarom telt een paar keer proberen
+    fel = 0
+    for _ in range(4):
+        fel = max(fel, kleurrijk())
+        if fel > 0.3: break
+        terug(); time.sleep(2); rij("Proefvideo.mp4"); time.sleep(6)
+    zeker(fel > 0.3, f"video is te zien ({fel:.0%} van het scherm is fel gekleurd)")
     open("uitslag/video.txt", "w").write(sh("logcat -d | grep -iE 'exo|codec|speler|surface' | tail -150"))
     zeker("SpelerActivity" in sh("dumpsys activity activities | grep -m1 topResumedActivity"), "video opent in de eigen speler")
     midden(); time.sleep(0.8); beeld("42-bediening"); midden(); time.sleep(1)
@@ -337,18 +340,18 @@ def speler():
     zeker(len(u) == 2 and 90 <= u[0] <= 150, f"schuifbalk springt naar het midden ({u})")
     tik("Draaien"); time.sleep(2); beeld("44-gedraaid")
     b = Image.open(f"{UIT}/44-gedraaid.jpg"); zeker(b.height > b.width, "draaien zet het scherm rechtop")
-    terug(); time.sleep(1); rij("Proefvideo.mp4"); time.sleep(2); beeld("45-verder")
+    uit_de_video(); rij("Proefvideo.mp4"); time.sleep(2); beeld("45-verder")
     if vind("Afspelen") is None: sh("input tap 1200 540"); time.sleep(0.8); sh("input tap 1200 540")
     time.sleep(1); beeld("45b-verder"); v = tijden()
     zeker(len(v) == 2 and v[0] >= u[0] - 2 and vind("Vanaf het begin") is not None, f"gaat verder waar je was ({v})")
-    terug(); time.sleep(1); rij("Staand.mp4"); time.sleep(4); beeld("46-staand"); terug(); time.sleep(1)
+    uit_de_video(); rij("Staand.mp4"); time.sleep(4); beeld("46-staand"); terug(); time.sleep(1)
     rij("film.mp4"); time.sleep(3); beeld("47-kapot"); zeker(vind("Probeer een andere app") is not None, "kapotte video geeft uitleg"); terug(); time.sleep(1); tik("Alles")
     lijst = sh("cmd package query-activities --brief -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/1")
     zeker(f"{PKG}/nl.ltc.bestanden.speler.SpelerActivity" in lijst, "andere apps kunnen de speler kiezen")
     nummer = re.search(r"_id=(\d+)", sh("content query --uri content://media/external/video/media --projection _id --where \"_display_name='Proefvideo.mp4'\""))
     sh(f"am start -W -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/{nummer.group(1)} -n {PKG}/nl.ltc.bestanden.speler.SpelerActivity"); time.sleep(5)
     sh("input tap 1200 540"); time.sleep(0.8); sh("input tap 1200 540"); time.sleep(1); beeld("48-van-buiten"); t = tijden()
-    zeker(vind("Proefvideo.mp4") is not None and len(t) == 2 and t[0] >= 1, f"speelt een video uit een andere app ({t})"); terug(); time.sleep(1); start(); tik("Mappen")
+    zeker(vind("Proefvideo.mp4") is not None and len(t) == 2 and t[0] >= 1, f"speelt een video uit een andere app ({t})"); uit_de_video(); start(); tik("Mappen")
 
 
 def opslag():
@@ -402,9 +405,8 @@ def groot(doden):
 
 klaarzetten()
 for naam, f in [("toegang", toegang), ("bladeren", bladeren), ("veel bestanden", veel), ("verplaatsen", verplaatsen), ("verwijderen", verwijderen),
-                ("zip", uitpakken), ("nieuwe map", nieuwe_map), ("fotolijst", fotolijst), ("zoeken", zoeken), ("downloads", downloads), ("beeldproef", beeldproef), ("speler", speler), ("opslag", opslag),
+                ("zip", uitpakken), ("nieuwe map", nieuwe_map), ("fotolijst", fotolijst), ("zoeken", zoeken), ("downloads", downloads), ("speler", speler), ("opslag", opslag),
                 ("instellingen", instellingen), ("liggend", liggend), ("afgeschoten 1", groot(True)), ("afgeschoten 2", groot(True)), ("afgeschoten 3", groot(True)), ("scherm uit", groot(False))]:
-    if naam == "beeldproef" and not ALLEEN: continue
     if not ALLEEN or naam in ALLEEN + ["toegang"]:
         stap(naam, f)
 crash = sh("logcat -d -b crash")
