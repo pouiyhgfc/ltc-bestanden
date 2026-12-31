@@ -67,6 +67,8 @@ class Paneel(val nummer: Int, private val scope: CoroutineScope, private val bew
     suspend fun begin(app: nl.ltc.bestanden.BestandenApp) {
         val open = bewaard.getString("open$nummer", "").orEmpty().split('\u0000').filter { it.isNotEmpty() }
         boom.begin(app.opslagen.alle(), open, bewaard.getString("huidig$nummer", null))
+        // verder waar je was, niet bovenaan
+        boom.staat.value.let { nu -> if (nu.rijen.none { it.huidig && it.soort == RijSoort.OPSLAG }) scrolNaar = nu.huidigeMap }
         scope.launch { boom.staat.distinctUntilChangedBy { it.huidigeMap }.collect { volg(it.huidigeMap) } }
         // even wachten: een andere app schrijft vaak veel bestanden achter elkaar
         scope.launch { wijziging.debounce(500).collect { boom.ververs(listOf(it)) } }

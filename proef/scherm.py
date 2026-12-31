@@ -167,22 +167,26 @@ def bladeren():
     zeker(vind("Factuur.pdf") is None, "terug klapt Download dicht")
 
 
+def scrol(pakket, kop):
+    sh(f"dumpsys gfxinfo {pakket} reset")
+    for i in range(16):
+        sh("input swipe 500 1800 500 500 120" if i % 4 < 2 else "input swipe 500 500 500 1800 120"); time.sleep(0.4)
+    g = sh(f"dumpsys gfxinfo {pakket}")
+    print(kop + ":", *re.findall(r"(?:Total frames rendered|Janky frames|50th percentile|90th percentile|50th gpu percentile): .*", g)[:5], sep="\n  ")
+
+
 def veel():
     tik("Download"); sh("logcat -c"); tik("Veel"); time.sleep(3)
     regel = re.findall(r"map geopend in \d+ ms", sh("logcat -d -s LTC"))
     print("10.000 bestanden:", regel)
     zeker(bool(regel) and int(re.findall(r"\d+", regel[-1])[0]) < 3000, "10.000 bestanden open binnen 3 s op deze langzame telefoon")
     beeld("05-veel")
-    sh(f"dumpsys gfxinfo {PKG} reset")
-    for _ in range(12):
-        sh("input swipe 500 1800 500 500 120"); time.sleep(0.4)
-    g = sh(f"dumpsys gfxinfo {PKG}")
-    print("scrollen:", *re.findall(r"(?:Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|Number Missed Vsync): .*", g)[:6], sep="\n  ")
-    sh("am start -W -a android.settings.SETTINGS"); time.sleep(2); sh("dumpsys gfxinfo com.android.settings reset")
-    for i in range(12):
-        sh("input swipe 500 1800 500 500 120" if i % 4 < 2 else "input swipe 500 500 500 1800 120"); time.sleep(0.4)
-    g = sh("dumpsys gfxinfo com.android.settings")
-    print("ter vergelijking, Instellingen van Android:", *re.findall(r"(?:Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile): .*", g)[:5], sep="\n  ")
+    scrol(PKG, "scrollen, net geïnstalleerd")
+    print(sh(f"cmd package compile -f -m speed-profile {PKG}").strip(), sh(f"dumpsys package {PKG} | grep -m1 -A3 'arm64\\|x86_64: '").strip())
+    start(); tik("Veel") if not vind("bestand1.txt") else None; time.sleep(2)
+    scrol(PKG, "scrollen, door Android vertaald")
+    sh("am start -W -a android.settings.SETTINGS"); time.sleep(2)
+    scrol("com.android.settings", "ter vergelijking, Instellingen van Android")
     start()
     for _ in range(14):
         sh("input swipe 500 500 500 1900 80")
@@ -206,6 +210,7 @@ def verplaatsen():
     zeker(vind("Notities.txt") is None, "lijst is meteen bijgewerkt")
     stop(); start()
     zeker(vind("Paneel A, Download") is not None and vind("Paneel B, Documents") is not None, "beide panelen staan na afsluiten nog op hun map")
+    zeker(vind("Lied.mp3") is not None, "de lijst staat weer waar je was")
 
 
 def verwijderen():
