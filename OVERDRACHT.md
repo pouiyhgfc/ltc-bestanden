@@ -15,7 +15,11 @@
 
 ## Stand (1 jan 2027)
 - Kern en app draaien. `proef.yml` loopt bij elke push op `main` alles na op Android 15 in de cloud: verplaatsen, overschrijven, prullenbak, zip, zoeken, opslag, afschieten midden in een kopie, 900 MB met het scherm uit. Uitslag, beelden en APK staan op de branch `uitslag`.
+- Sinds 1 jan 2027 ook: tab Downloads (per dag, filter op soort, grootste eerst) en LTC Speler (`speler/`, Media3, zelfde onderdelen als LTC Galerij). De speler staat bij "Openen met" in andere apps.
 - **Nog nooit op een echte telefoon gedraaid.**
+- Video in de cloud: de nagebootste telefoon laat het beeld soms zwart, met SurfaceView én TextureView, terwijl de app 25 beelden per seconde aanlevert. Niet weer uitzoeken; op de telefoon kijken.
+- Een deel van de proef draaien: zet `[alleen speler, zip]` in het bericht van de commit.
+- Verplaatsen: de eigenaar zei dat het niet helemaal is zoals hij wil, maar liet het daarna rusten. Niets aan veranderen zonder zijn uitleg.
 - Soepelheid: de app rekent per beeld ongeveer 2,4 ms (8,3 ms is de grens bij 120 beelden per seconde). De rest van de tijd in de cloud is de nagebootste grafische chip; Instellingen van Android is daar bijna even traag. Code vooraf laten vertalen (baseline profile) maakte geen verschil en is er weer uit.
 - Zelf bouwen kan ook: `ANDROID_HOME` zetten, `platforms;android-37.0` en `build-tools;36.0.0`.
 - De proefbuild heeft een eigen naam (`nl.ltc.bestanden.proef`) en een openbare proefsleutel, en staat dus los van de echte app.

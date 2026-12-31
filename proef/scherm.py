@@ -310,7 +310,8 @@ def draaistand():
 
 
 def uit_de_video():
-    terug(); t = time.time()
+    # uiautomator zet de vergrendelde stand op liggend als het tijdens een liggende video kijkt
+    sh("settings put system user_rotation 0"); terug(); t = time.time()
     while time.time() - t < 6 and "mRotation=ROTATION_0" not in draaistand():
         time.sleep(0.5)
     zeker("mRotation=ROTATION_0" in draaistand(), f"scherm weer rechtop na de video ({time.time() - t:.1f} s)")

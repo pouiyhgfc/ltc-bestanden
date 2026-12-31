@@ -66,3 +66,10 @@ Bewust zo gelaten: verplaatste foto's krijgen in MediaStore een nieuw nummer, du
 
 ## 8. Niet bewezen
 Stroomuitval en een losgetrokken stick; gedrag van HyperOS; snelheid op zijn toestel; of `fsync` op een map op een USB-stick werkt.
+
+## 9. Downloads en videospeler (1 jan 2027)
+- Downloads: datum van het bestand zelf, nieuwste eerst, onder Vandaag, Gisteren, Afgelopen week en maanden. Klacht bij Samsung: onder "Deze week" staat het door elkaar. Leest de map zelf en niet de lijst van Android, want daarin ontbreken bestanden (ook een klacht bij Samsung).
+- Alleen de bovenste laag van Download; een map opent in Mappen. Anders overspoelt één uitgepakte zip de lijst.
+- Speler: Media3 1.11.2, gelijk aan LTC Galerij. TextureView omdat dat op de telefoon bewezen is; SurfaceView is zuiniger, maar pas wisselen na een proef op de telefoon.
+- Bewust weggelaten: ondertitels kiezen, beeld-in-beeld, vegen voor volume en helderheid, afspeellijsten.
+- Taal vastzetten: alleen de taal in `applyOverrideConfiguration`. Een hele Configuration legt ook staand of liggend vast.
