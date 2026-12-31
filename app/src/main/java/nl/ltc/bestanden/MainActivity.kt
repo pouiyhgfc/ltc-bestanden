@@ -15,10 +15,14 @@ import nl.ltc.bestanden.ui.theme.LtcTheme
 /** De app is Nederlands, ook op een telefoon in een andere taal. Anders staan er Engelse maanden tussen. */
 val NEDERLANDS: Locale = Locale.forLanguageTag("nl-NL")
 
-fun Context.inHetNederlands(): Context = createConfigurationContext(Configuration(resources.configuration).apply { setLocale(NEDERLANDS) })
+/** Alleen de taal: wie hier de hele Configuration meegeeft, zet ook staand of liggend vast. */
+fun ComponentActivity.inHetNederlands() = applyOverrideConfiguration(Configuration().apply { setLocale(NEDERLANDS) })
 
 class MainActivity : ComponentActivity() {
-    override fun attachBaseContext(basis: Context) = super.attachBaseContext(basis.inHetNederlands())
+    override fun attachBaseContext(basis: Context) {
+        super.attachBaseContext(basis)
+        inHetNederlands()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

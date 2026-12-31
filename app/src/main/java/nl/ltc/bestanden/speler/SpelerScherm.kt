@@ -69,6 +69,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.ui.compose.ContentFrame
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import kotlinx.coroutines.delay
 import nl.ltc.bestanden.R
 import nl.ltc.bestanden.kern.duurTekst
@@ -167,7 +168,8 @@ internal fun SpelerScherm(speler: ExoPlayer, titel: String, gingVerder: Boolean,
             )
         },
     ) {
-        ContentFrame(speler, Modifier.fillMaxSize(), contentScale = if (vullen) ContentScale.Crop else ContentScale.Fit)
+        // TextureView, net als in LTC Galerij: daar bewezen op de telefoon
+        ContentFrame(speler, Modifier.fillMaxSize(), SURFACE_TYPE_TEXTURE_VIEW, contentScale = if (vullen) ContentScale.Crop else ContentScale.Fit)
         if (staat.laadt && staat.fout == null) CircularProgressIndicator(color = LtcKleuren.accent)
         val kort = if (houdtVast) "2× snelheid" else melding
         if (kort.isNotEmpty()) {

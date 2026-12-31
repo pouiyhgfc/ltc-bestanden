@@ -29,7 +29,10 @@ class SpelerActivity : ComponentActivity() {
     private lateinit var video: Uri
     private val geheugen by lazy { KijkGeheugen(this) }
 
-    override fun attachBaseContext(basis: Context) = super.attachBaseContext(basis.inHetNederlands())
+    override fun attachBaseContext(basis: Context) {
+        super.attachBaseContext(basis)
+        inHetNederlands()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

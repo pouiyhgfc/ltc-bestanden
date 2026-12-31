@@ -151,7 +151,7 @@ def klaarzetten():
     sh(f"dd if=/dev/urandom of={S}/Download/film.mp4 bs=1048576 count=900", tijd=600)
     sh(f"touch -t 202601151200 '{S}/Download/Oud verslag.pdf'")
     sh(f"content call --method scan_volume --uri content://media --arg external_primary", tijd=300)
-    sh("settings put system screen_off_timeout 1800000; settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed; settings put global window_animation_scale 1; logcat -c")
+    sh("settings put system screen_off_timeout 1800000; settings put system accelerometer_rotation 0; settings put system user_rotation 0; settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed; settings put global window_animation_scale 1; logcat -c")
 
 
 def stap(naam, f):
@@ -280,7 +280,7 @@ def zoeken():
 def kleurrijk():
     """Is er echt beeld? Het testbeeld heeft felle kleuren; de bediening niet."""
     b = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", binair=True))).convert("RGB").resize((96, 96))
-    fel = sum(max(p) - min(p) > 120 for p in b.getdata()) / 96 / 96
+    fel = sum(max(p) - min(p) > 120 for p in b.get_flattened_data()) / 96 / 96
     return fel
 
 
@@ -318,6 +318,7 @@ def speler():
     sh("input tap 1200 960"); time.sleep(1); u = tijden(); beeld("43-halverwege")
     zeker(len(u) == 2 and 90 <= u[0] <= 150, f"schuifbalk springt naar het midden ({u})")
     tik("Draaien"); time.sleep(2); beeld("44-gedraaid")
+    b = Image.open(f"{UIT}/44-gedraaid.jpg"); zeker(b.height > b.width, "draaien zet het scherm rechtop")
     terug(); time.sleep(1); rij("Proefvideo.mp4"); time.sleep(2.5); beeld("45-verder")
     sh("input tap 1200 540"); time.sleep(1); v = tijden()
     zeker(len(v) == 2 and v[0] >= u[0] - 2 and vind("Vanaf het begin") is not None, f"gaat verder waar je was ({v})")
