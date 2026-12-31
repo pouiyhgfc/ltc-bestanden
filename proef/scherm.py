@@ -168,11 +168,22 @@ def bladeren():
 
 
 def scrol(pakket, kop):
-    sh(f"dumpsys gfxinfo {pakket} reset")
+    """Mediaan per beeld in ms, en waar die tijd zit."""
+    fasen = {}
     for i in range(16):
-        sh("input swipe 500 1800 500 500 120" if i % 4 < 2 else "input swipe 500 500 500 1800 120"); time.sleep(0.4)
-    g = sh(f"dumpsys gfxinfo {pakket}")
-    print(kop + ":", *re.findall(r"(?:Total frames rendered|Janky frames|50th percentile|90th percentile|50th gpu percentile): .*", g)[:5], sep="\n  ")
+        sh(f"dumpsys gfxinfo {pakket} reset")
+        sh("input swipe 500 1800 500 500 120" if i % 4 < 2 else "input swipe 500 500 500 1800 120"); time.sleep(0.5)
+        kolommen = None
+        for regel in sh(f"dumpsys gfxinfo {pakket} framestats").splitlines():
+            if regel.startswith("Flags,"):
+                kolommen = regel.strip(",").split(",")
+            elif kolommen and re.match(r"^0,\d", regel):
+                r = dict(zip(kolommen, map(int, regel.strip(",").split(","))))
+                k = lambda a, b: (r[b] - r[a]) / 1e6
+                for naam, w in {"totaal": k("IntendedVsync", "FrameCompleted"), "wachten": k("IntendedVsync", "HandleInputStart"), "aanraken en animatie": k("HandleInputStart", "PerformTraversalsStart"),
+                                "opmaken": k("PerformTraversalsStart", "DrawStart"), "tekenen": k("DrawStart", "SyncQueued"), "tekendraad": k("SyncStart", "FrameCompleted")}.items():
+                    fasen.setdefault(naam, []).append(w)
+    print(f"{kop} ({len(fasen.get('totaal', []))} beelden):", ", ".join(f"{n} {sorted(w)[len(w) // 2]:.1f}" for n, w in fasen.items()), "ms")
 
 
 def veel():
@@ -181,10 +192,7 @@ def veel():
     print("10.000 bestanden:", regel)
     zeker(bool(regel) and int(re.findall(r"\d+", regel[-1])[0]) < 3000, "10.000 bestanden open binnen 3 s op deze langzame telefoon")
     beeld("05-veel")
-    scrol(PKG, "scrollen, net geïnstalleerd")
-    print(sh(f"cmd package compile -f -m speed-profile {PKG}").strip(), sh(f"dumpsys package {PKG} | grep -m1 -A3 'arm64\\|x86_64: '").strip())
-    start(); tik("Veel") if not vind("bestand1.txt") else None; time.sleep(2)
-    scrol(PKG, "scrollen, door Android vertaald")
+    scrol(PKG, "scrollen")
     sh("am start -W -a android.settings.SETTINGS"); time.sleep(2)
     scrol("com.android.settings", "ter vergelijking, Instellingen van Android")
     start()
