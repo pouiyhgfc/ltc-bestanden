@@ -310,21 +310,16 @@ def draaistand():
 
 
 def beeldproef():
-    """Waar is het beeld zwart? Een kleine 0,8 van het scherm hoort fel gekleurd te zijn."""
-    tik("Downloads"); tik("Video's")
-    for naam in ("Proefvideo", "Chip"):
-        sh("logcat -c"); rij(f"{naam}.mp4"); uit = []
-        def meet(wat): uit.append(f"{wat} {kleurrijk():.2f}")
-        time.sleep(4); meet("na 4 s"); time.sleep(4); meet("na 8 s")
-        sh("input tap 1200 540"); time.sleep(0.8); sh("input tap 1200 540"); time.sleep(1); meet("pauze")
-        tik("10 seconden vooruit"); time.sleep(1); meet("+10")
-        sh("input tap 1200 960"); time.sleep(2); meet("schuif"); beeld(f"4{'a' if naam == 'Chip' else 'b'}-{naam}-schuif")
-        tik("Draaien"); time.sleep(3); meet("gedraaid")
-        tik("Afspelen"); time.sleep(3); meet("weer spelen")
-        print(naam + ":", ", ".join(uit), "| draaistand", draaistand())
-        open(f"uitslag/video-{naam}.txt", "w").write(sh("logcat -d | grep -iE 'exo|codec|nl.ltc' | grep -v WindowManager | tail -300"))
-        terug(); time.sleep(2); print("terug in de lijst, draaistand", draaistand())
-    tik("Alles"); tik("Mappen")
+    for keer, (naam, vlak) in enumerate([("Proefvideo", 2), ("Chip", 2), ("Proefvideo", 1), ("Chip", 1), ("Proefvideo", 2)]):
+        sh("logcat -c"); sh(f"am start -n {PKG}/nl.ltc.bestanden.speler.SpelerActivity -d file://{S}/Download/{naam}.mp4 --ei vlak {vlak}"); uit = []
+        def meet(wat):
+            uit.append(f"{wat} {kleurrijk():.2f}"); beeld(f"4{keer}-{naam}-{vlak}-{wat}"); sh(f"log -t LTCMEET 'FOTO {wat} {uit[-1]}'")
+        time.sleep(4); meet("4s"); time.sleep(5); meet("9s"); time.sleep(4); meet("13s")
+        sh("input tap 1200 540"); time.sleep(1); meet("bediening")
+        print(f"{naam} vlak {vlak}:", ", ".join(uit), "| draaistand", draaistand())
+        print(sh("logcat -d -s LTCMEET | cut -c32-"))
+        terug(); time.sleep(3); print("terug, draaistand", draaistand(), sh("dumpsys window displays | grep -iE 'mDeferredRotation|WaitingForConfig|mCurrentFocus|orientationSource|fixedRotation' | head -8"))
+        beeld(f"4{keer}-na-terug")
 
 
 def speler():
@@ -409,6 +404,7 @@ klaarzetten()
 for naam, f in [("toegang", toegang), ("bladeren", bladeren), ("veel bestanden", veel), ("verplaatsen", verplaatsen), ("verwijderen", verwijderen),
                 ("zip", uitpakken), ("nieuwe map", nieuwe_map), ("fotolijst", fotolijst), ("zoeken", zoeken), ("downloads", downloads), ("beeldproef", beeldproef), ("speler", speler), ("opslag", opslag),
                 ("instellingen", instellingen), ("liggend", liggend), ("afgeschoten 1", groot(True)), ("afgeschoten 2", groot(True)), ("afgeschoten 3", groot(True)), ("scherm uit", groot(False))]:
+    if naam == "beeldproef" and not ALLEEN: continue
     if not ALLEEN or naam in ALLEEN + ["toegang"]:
         stap(naam, f)
 crash = sh("logcat -d -b crash")

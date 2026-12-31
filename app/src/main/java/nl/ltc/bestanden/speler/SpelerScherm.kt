@@ -170,7 +170,29 @@ internal fun SpelerScherm(speler: ExoPlayer, titel: String, gingVerder: Boolean,
         },
     ) {
         // TextureView, net als in LTC Galerij: daar bewezen op de telefoon
-        ContentFrame(speler, Modifier.fillMaxSize(), SURFACE_TYPE_TEXTURE_VIEW, contentScale = if (vullen) ContentScale.Crop else ContentScale.Fit)
+        val meetActivity = LocalActivity.current
+        val vlakSoort = meetActivity?.intent?.getIntExtra("vlak", SURFACE_TYPE_TEXTURE_VIEW) ?: SURFACE_TYPE_TEXTURE_VIEW
+        ContentFrame(speler, Modifier.fillMaxSize(), vlakSoort, contentScale = if (vullen) ContentScale.Crop else ContentScale.Fit, shutter = {
+            DisposableEffect(Unit) {
+                android.util.Log.i("LTCMEET", "gordijn dicht")
+                onDispose { android.util.Log.i("LTCMEET", "gordijn open") }
+            }
+            Box(Modifier.fillMaxSize().background(Color(0xFF300030)))
+        })
+        LaunchedEffect(Unit) {
+            fun zoek(v: android.view.View): android.view.TextureView? = when (v) {
+                is android.view.TextureView -> v
+                is android.view.ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { zoek(v.getChildAt(it)) }
+                else -> null
+            }
+            while (true) {
+                delay(1000)
+                val t = meetActivity?.window?.decorView?.let(::zoek)
+                val b = t?.getBitmap(8, 8)
+                val fel = b?.let { m -> (0 until 64).count { i -> val p = m.getPixel(i % 8, i / 8); val k = listOf(p shr 16 and 255, p shr 8 and 255, p and 255); k.max() - k.min() > 120 } }
+                android.util.Log.i("LTCMEET", "plek ${speler.currentPosition} spelend ${speler.isPlaying} fel $fel/64 vlak ${t?.width}x${t?.height} beschikbaar ${t?.isAvailable} zichtbaar ${t?.isShown} bediening $zichtbaar getekend ${speler.videoDecoderCounters?.renderedOutputBufferCount} overgeslagen ${speler.videoDecoderCounters?.droppedBufferCount}")
+            }
+        }
         if (staat.laadt && staat.fout == null) CircularProgressIndicator(color = LtcKleuren.accent)
         val kort = if (houdtVast) "2× snelheid" else melding
         if (kort.isNotEmpty()) {
