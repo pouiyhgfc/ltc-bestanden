@@ -348,7 +348,7 @@ def speler():
     uit_de_video(); rij("Staand.mp4"); time.sleep(4); beeld("46-staand"); terug(); time.sleep(1)
     rij("film.mp4"); time.sleep(3); beeld("47-kapot"); zeker(vind("Probeer een andere app") is not None, "kapotte video geeft uitleg"); terug(); time.sleep(1); tik("Alles")
     lijst = sh("cmd package query-activities --brief -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/1")
-    zeker(f"{PKG}/nl.ltc.bestanden.speler.SpelerActivity" in lijst, "andere apps kunnen de speler kiezen")
+    zeker(f"{PKG}/.speler.SpelerActivity" in lijst, "andere apps kunnen de speler kiezen")
     nummer = re.search(r"_id=(\d+)", sh("content query --uri content://media/external/video/media --projection _id --where \"_display_name='Proefvideo.mp4'\""))
     sh(f"am start -W -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/{nummer.group(1)} -n {PKG}/nl.ltc.bestanden.speler.SpelerActivity"); time.sleep(5)
     sh("input tap 1200 540"); time.sleep(0.8); sh("input tap 1200 540"); time.sleep(1); beeld("48-van-buiten"); t = tijden()
@@ -390,9 +390,12 @@ def groot(doden):
             zeker(sh(f"ls -a {S}/Documents | grep ltc-tmp").strip() == "", "tijdelijk bestand opgeruimd bij het openen")
             zeker(sh(f"stat -c %s {S}/Download/film.mp4").strip() == str(900 << 20), "origineel is heel")
         else:
-            sh(f"input tap {x} {y}; input keyevent 223")
-            dienst = "isForeground=true" in sh(f"dumpsys activity services {PKG}")
+            sh(f"input tap {x} {y}")
             t = time.time()
+            # het scherm pas uit als de dienst loopt: vanaf de achtergrond mag een app er geen starten
+            while not (dienst := "isForeground=true" in sh(f"dumpsys activity services {PKG}")) and time.time() - t < 4:
+                pass
+            sh("input keyevent 223")
             while time.time() - t < 120 and not is_er("Documents/film.mp4"):
                 time.sleep(1)
             sh("input keyevent 224; wm dismiss-keyguard")
