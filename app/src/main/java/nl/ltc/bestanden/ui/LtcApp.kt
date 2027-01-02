@@ -64,6 +64,8 @@ import nl.ltc.bestanden.ui.vensters.FavorietenScherm
 import nl.ltc.bestanden.ui.vensters.OpslagScherm
 import nl.ltc.bestanden.ui.vensters.VensterInhoud
 import nl.ltc.bestanden.ui.vensters.ZoekScherm
+import nl.ltc.updates.Taal
+import nl.ltc.updates.UpdateRegel
 
 @Composable
 fun LtcApp() {
@@ -107,6 +109,7 @@ fun LtcApp() {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
+                    UpdateRegel(Taal.NL)
                     HerstelRegel(model)
                     BerichtRegel(model)
                     BezigRegel(model)
@@ -128,8 +131,9 @@ private fun ToegangScherm() {
         verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
         modifier = Modifier.fillMaxSize().background(LtcKleuren.vlak0).padding(30.dp),
     ) {
+        UpdateRegel(Taal.NL)
         Text("LTC Bestanden", style = MaterialTheme.typography.headlineMedium, color = LtcKleuren.tekst)
-        Uitleg("Om je bestanden te tonen en te verplaatsen heeft de app toegang tot alle bestanden nodig. Zet dat in het volgende scherm aan en ga terug. Er gaat niets naar internet: de app heeft daar geen toegang toe.")
+        Uitleg("Om je bestanden te tonen en te verplaatsen heeft de app toegang tot alle bestanden nodig. Zet dat in het volgende scherm aan en ga terug. Je bestanden gaan nooit het internet op.")
         HoofdKnop("Toegang geven", onClick = {
             val hier = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", context.packageName, null))
             runCatching { context.startActivity(hier) }.onFailure { context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }

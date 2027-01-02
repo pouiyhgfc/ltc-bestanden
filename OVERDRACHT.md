@@ -1,6 +1,6 @@
 # OVERDRACHT: LTC Bestanden
 
-**Wat:** eigen Android-bestandsbeheerder voor eigen gebruik, zoals X-plore maar rustiger. Kotlin en Compose, geen internet.
+**Wat:** eigen Android-bestandsbeheerder voor eigen gebruik, zoals X-plore maar rustiger. Kotlin en Compose. Internet alleen voor updates.
 **Lees eerst:** dit bestand, dan `docs/onderzoek-en-keuzes.md` (waarom iets zo is). `docs/ontwerp-en-bouwplan.md` deel 1 is het ontwerp.
 
 ## Opbouw
@@ -22,11 +22,13 @@
 - Verplaatsen: de eigenaar zei dat het niet helemaal is zoals hij wil, maar liet het daarna rusten. Niets aan veranderen zonder zijn uitleg.
 - Soepelheid: de app rekent per beeld ongeveer 2,4 ms (8,3 ms is de grens bij 120 beelden per seconde). De rest van de tijd in de cloud is de nagebootste grafische chip; Instellingen van Android is daar bijna even traag. Code vooraf laten vertalen (baseline profile) maakte geen verschil en is er weer uit.
 - Zelf bouwen kan ook: `ANDROID_HOME` zetten, `platforms;android-37.0` en `build-tools;36.0.0`.
-- De proefbuild heeft een eigen naam (`nl.ltc.bestanden.proef`) en een openbare proefsleutel, en staat dus los van de echte app.
+- Sinds versie 0.2 (2 jan 2027) heet de app `nl.ltc.bestanden` en heeft hij dezelfde eigen sleutel als LTC Video, niet meer de openbare proefsleutel. Versie 0.1 (`nl.ltc.bestanden.proef`) blijft een losse app die je zelf verwijdert.
+- **Updates in de app:** map `updates/`, gelijk aan die in LTC Galerij en LTC Blokker. Verander je daar iets, doe het dan in alle drie. De taak `update` in `proef.yml` speelt het na op Android 13, 14 en 16.
+- **Uitgeven:** hoog `versionCode` en `versionName` op in `app/build.gradle.kts`, zet in `docs/nieuw.txt` wat de gebruiker ervan merkt, zet het op `main`, wacht op een geslaagde proef en draai `hulp/uitgeven.py` uit de repo ltc-website.
 
 ## Vervolg, zuinig op volgorde
 1. Klaar: `proef.yml` groen, beelden bekeken.
 2. Proefversie naar de eigenaar (stap 4 van zijn opdracht). Zijn opmerkingen eerst verzamelen, dan in één keer verwerken.
 3. Op zijn telefoon: 5 tot 10 GB kopiëren met het scherm uit; USB-stick lostrekken met kopieën van bestanden; 20 foto's verplaatsen en in LTC Galerij kijken.
-4. `code-onderhoud` draaien, dan `buitenstaander-test`, dan pas delen met vrienden (Google-account voor maximaal 50 toestellen, echte sleutel).
+4. `code-onderhoud` draaien, dan `buitenstaander-test`, dan pas delen met vrienden (Google-account voor maximaal 50 toestellen).
 5. LTC Galerij laten openen vanuit andere apps (klein eigen plan in die repo).

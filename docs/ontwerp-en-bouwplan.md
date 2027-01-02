@@ -17,7 +17,7 @@ Een eigen Android-bestandsbeheerder die werkt zoals X-plore (twee panelen, mappe
 3. Overschrijven gebeurt nooit zonder vraag. Het oude bestand gaat naar de prullenbak.
 4. Bestaat een map al, dan worden de mappen samengevoegd. Nooit in zijn geheel vervangen.
 5. De knop die kopieert of verplaatst noemt altijd de doelmap.
-6. Geen internetrecht, reclame, account of tracking.
+6. Geen reclame, account of tracking. Internet alleen voor updates (VERVANGT "geen internetrecht", 2 jan 2027, op verzoek van de eigenaar).
 7. Alle tekst in het Nederlands.
 
 Bij twijfel gaan regel 1 tot en met 5 voor uiterlijk en snelheid.
@@ -123,7 +123,7 @@ De app gaat niet zelf verder met een afgebroken opdracht. De knop "Opnieuw" maak
 ## Vaste afspraken
 - Repo `pouiyhgfc/ltc-bestanden`, pakket en applicationId `nl.ltc.bestanden`, appnaam **LTC Bestanden**.
 - minSdk 33, targetSdk 36, compileSdk 37, alleen `arm64-v8a`.
-- Rechten in stap 1: alleen `MANAGE_EXTERNAL_STORAGE`. `INTERNET` en `ACCESS_NETWORK_STATE` nooit.
+- Rechten in stap 1: alleen `MANAGE_EXTERNAL_STORAGE`. `INTERNET` en `ACCESS_NETWORK_STATE` nooit (VERVANGEN 2 jan 2027: `INTERNET` alleen voor updates, map `updates/`).
 - In stap 1 en 2 bevat `app` geen code die bestanden schrijft, hernoemt of wist buiten de eigen app-map.
 - `Files.move` zonder `ATOMIC_MOVE`, `File.renameTo`, `File.delete` en `deleteRecursively` zijn alleen toegestaan in de bestanden die dit plan daarvoor noemt.
 - Kleuren alleen uit `LtcKleuren`. Alle tekst Nederlands, in `strings.xml`.
@@ -149,7 +149,7 @@ De app gaat niet zelf verder met een afgebroken opdracht. De knop "Opnieuw" maak
 - [ ] Test: `LtcKleuren.accent == Color(0xFFE8925A)` en `vlak0 == Color.Black`.
 - [ ] `kern` is een `kotlin("jvm")`-module zonder Android. `app` hangt af van `kern`.
 - [ ] Workflow naar het voorbeeld van `ltc-app.yml` uit LTC Galerij, zonder de stap "Zoekbestanden ophalen". PR: `gradle test lint assembleDebug`. Push naar `main`: ondertekende release met de vaste naam `LTC-Bestanden.apk`.
-- [ ] `hulp/controleer-rechten.sh <manifest>` geeft foutcode 1 als `INTERNET` of `ACCESS_NETWORK_STATE` in het samengevoegde manifest staat. Draait in elke build. Controleer één keer met een manifest waarin `INTERNET` staat dat hij echt faalt.
+- (VERVALLEN 2 jan 2027, zie regel 6) `hulp/controleer-rechten.sh <manifest>` geeft foutcode 1 als `INTERNET` of `ACCESS_NETWORK_STATE` in het samengevoegde manifest staat. Draait in elke build. Controleer één keer met een manifest waarin `INTERNET` staat dat hij echt faalt.
 - [ ] Klaar: build groen en de APK staat als release klaar.
 
 ### Taak 2: Vier vaste knoppen

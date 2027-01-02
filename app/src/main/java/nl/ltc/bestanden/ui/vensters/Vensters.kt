@@ -57,7 +57,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import nl.ltc.bestanden.BuildConfig
 import nl.ltc.bestanden.FOTOBIBLIOTHEEK
 import nl.ltc.bestanden.R
 import nl.ltc.bestanden.kern.Boom
@@ -86,6 +85,8 @@ import nl.ltc.bestanden.ui.grootteTekst
 import nl.ltc.bestanden.ui.leesbaarPad
 import nl.ltc.bestanden.ui.naamVan
 import nl.ltc.bestanden.ui.theme.LtcKleuren
+import nl.ltc.updates.Taal
+import nl.ltc.updates.UpdateInstelling
 
 @Composable
 fun VensterInhoud(model: AppModel, venster: Venster) {
@@ -356,6 +357,7 @@ private fun InstellingenScherm(model: AppModel, sluit: () -> Unit) {
     val context = LocalContext.current
     VolScherm("Instellingen", sluit) {
         Column(verticalArrangement = Arrangement.spacedBy(26.dp), modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
+            UpdateInstelling(Taal.NL)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(end = 14.dp)) {
                     Text("Verborgen bestanden", style = MaterialTheme.typography.titleMedium, color = LtcKleuren.tekst)
@@ -372,7 +374,7 @@ private fun InstellingenScherm(model: AppModel, sluit: () -> Unit) {
                 Uitleg("Xiaomi stopt apps soms als het scherm uitgaat. Kies hieronder bij Batterijbesparing voor Geen beperkingen. Stopt hij toch, dan raakt er niets kwijt: de app ruimt op als je hem weer opent.")
                 StilleKnop("Open app-info", { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) })
             }
-            Uitleg("LTC Bestanden ${BuildConfig.VERSION_NAME}\nGeen internet, geen account, geen reclame.\nLetters: Figtree (SIL Open Font License).")
+            Uitleg("Geen account, geen reclame. Internet is alleen voor updates.\nLetters: Figtree (SIL Open Font License).")
         }
     }
 }

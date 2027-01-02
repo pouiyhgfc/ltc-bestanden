@@ -3,9 +3,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val bouwNummer = (System.getenv("LTC_BUILD_NUMBER") ?: "1").toInt()
-val sleutelBestand: String? = System.getenv("LTC_STORE_FILE")
-
 android {
     namespace = "nl.ltc.bestanden"
     compileSdk = 37
@@ -14,25 +11,23 @@ android {
         applicationId = "nl.ltc.bestanden"
         minSdk = 33
         targetSdk = 36
-        versionCode = bouwNummer
-        versionName = "0.1.$bouwNummer"
+        // -Pcode en -Pnaam alleen voor de proef met updates (hulp/update_proef.py)
+        versionCode = providers.gradleProperty("code").orNull?.toInt() ?: 20
+        versionName = providers.gradleProperty("naam").orNull ?: "0.2"
+        // hier kijkt de app naar updates; bij de proef is dat de computer zelf, zonder https
+        val proefbron = providers.gradleProperty("updates").orNull
+        manifestPlaceholders += mapOf("updates" to (proefbron ?: "https://github.com/pouiyhgfc/ltc-bestanden/releases/"), "zonderSlot" to (proefbron != null).toString())
     }
 
+    // De echte sleutel staat niet in de repo. Zonder sleutel bouw je een testversie met de standaardsleutel van Android Studio;
+    // die kan niet over een officiële versie heen worden gezet.
+    val sleutel = System.getenv("LTC_SLEUTEL")?.let { rootProject.file(it) }?.takeIf { it.exists() }
     signingConfigs {
-        // Alleen voor proefversies, geen geheim: zo kan elke proefversie over de vorige heen
-        create("proef") {
-            storeFile = file("proef.p12")
-            storePassword = "ltc-proef"
-            keyAlias = "proef"
-            keyPassword = "ltc-proef"
-        }
-        if (sleutelBestand != null) {
-            create("release") {
-                storeFile = file(sleutelBestand)
-                storePassword = System.getenv("LTC_STORE_PASSWORD")
-                keyAlias = System.getenv("LTC_KEY_ALIAS")
-                keyPassword = System.getenv("LTC_KEY_PASSWORD")
-            }
+        if (sleutel != null) create("ltc") {
+            storeFile = sleutel
+            storePassword = System.getenv("LTC_SLEUTEL_WACHTWOORD")
+            keyAlias = "ltc"
+            keyPassword = System.getenv("LTC_SLEUTEL_WACHTWOORD")
         }
     }
 
@@ -41,13 +36,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (sleutelBestand != null) {
-                signingConfig = signingConfigs.getByName("release")
-            } else {
-                signingConfig = signingConfigs.getByName("proef")
-                applicationIdSuffix = ".proef"
-                versionNameSuffix = " proef"
-            }
+            signingConfig = signingConfigs.getByName(if (sleutel != null) "ltc" else "debug")
         }
     }
 
@@ -58,7 +47,6 @@ android {
 
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 }
 
@@ -69,6 +57,7 @@ composeCompiler {
 
 dependencies {
     implementation(project(":kern"))
+    implementation(project(":updates"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
