@@ -1,35 +1,20 @@
 # LTC Bestanden
 
-Een rustige bestandsbeheerder voor Android met twee panelen, een mappenboom, een downloadlijst en een eigen videospeler. Zonder internet, reclame of account.
+Een rustige bestandsbeheerder met twee panelen.
 
-**Stand: in opbouw.** De app draait in tests, maar is nog niet op een echte telefoon geprobeerd. Er is nog geen versie om te downloaden.
+[<img src="docs/download.svg" alt="Download testversie" width="360">](https://github.com/pouiyhgfc/ltc-bestanden/raw/download/LTC-Bestanden.apk)
 
-## Wat kan hij?
+- Kopiëren, verplaatsen en hernoemen
+- Prullenbak met terugzetten
+- Zoeken, zip-bestanden uitpakken en zien wat ruimte inneemt
+- Geen internet, geen reclame, geen account
 
-- Bladeren in twee panelen naast elkaar
-- Kopiëren, verplaatsen en hernoemen, ook op de achtergrond
-- Prullenbak met terugzetten, en herstel als een opdracht halverwege stopt
-- Zoeken op naam en favorieten
-- Zien welke mappen de meeste ruimte innemen
-- Zip-bestanden openen en uitpakken
-- Downloads op een rij
-- Video's afspelen
+**Dit is een testversie.** Hij is nog niet op een echte telefoon geprobeerd. Probeer hem eerst met bestanden waarvan je een kopie hebt.
 
-## Zelf bouwen
+## Installeren
 
-Nodig: JDK 21, de Android SDK (platform 37) en Gradle 9.9.4.
+1. Tik op je telefoon op de downloadknop en open het bestand.
+2. Vraagt Android of je apps uit deze bron wilt toestaan? Kies **Toestaan**.
+3. Open LTC Bestanden, tik op **Toegang geven**, zet de toegang tot alle bestanden aan en ga terug.
 
-```
-gradle :kern:test              # tests
-gradle :app:assembleRelease    # app bouwen
-```
-
-De sleutel `app/proef.p12` is alleen voor testversies en met opzet openbaar.
-
-## Documenten
-
-| Bestand | Inhoud |
-|---|---|
-| [OVERDRACHT.md](OVERDRACHT.md) | stand van zaken en vervolgstappen |
-| [docs/ontwerp-en-bouwplan.md](docs/ontwerp-en-bouwplan.md) | ontwerp en bouwplan |
-| [docs/onderzoek-en-keuzes.md](docs/onderzoek-en-keuzes.md) | waarom iets zo is |
+**[Uitgebreide uitleg →](docs/uitleg.md)** Alles wat hij kan, en zelf bouwen.
