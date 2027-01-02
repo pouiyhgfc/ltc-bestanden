@@ -2,7 +2,7 @@
 import os, re, subprocess, time, traceback, io, random, zipfile
 from PIL import Image, ImageDraw
 
-PKG = "nl.ltc.bestanden.proef"
+PKG = "nl.ltc.bestanden"
 S = "/storage/emulated/0"
 UIT = "uitslag/scherm"
 os.makedirs(UIT, exist_ok=True)

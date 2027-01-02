@@ -1,12 +1,14 @@
 name: Bestanden proef
 # Tests, bouwen en een echte Android in de cloud. De uitslag, de schermbeelden en de APK komen op de branch uitslag.
+# De taak "update" speelt een update na. hulp/uitgeven.py in ltc-website ondertekent daarna het bestand "app" van main.
 on:
+  workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "feat/**" ]
 permissions:
   contents: write
 concurrency:
-  group: proef
+  group: proef-${{ github.ref }}
   cancel-in-progress: true
 env:
   GRADLE_VERSIE: "9.9.4"
@@ -31,13 +33,27 @@ jobs:
           mkdir -p uitslag/kern; cp kern/build/test-results/*/*.xml uitslag/kern/ || true
       - name: App bouwen
         shell: bash
-        env: { LTC_BUILD_NUMBER: "${{ github.run_number }}" }
         run: |
           set -o pipefail
-          gradle --no-daemon :app:lintRelease :app:assembleRelease 2>&1 | tee uitslag/bouw.log | tail -40 || echo mislukt=1 >> "$GITHUB_ENV"
+          gradle --no-daemon :updates:testDebugUnitTest :app:lintRelease :app:assembleRelease 2>&1 | tee uitslag/bouw.log | tail -40 || echo mislukt=1 >> "$GITHUB_ENV"
           cp app/build/outputs/apk/release/app-release.apk uitslag/LTC-Bestanden.apk || true
           cp app/build/reports/lint-results-release.txt uitslag/ 2>/dev/null || true
-          m=$(find app/build/intermediates/merged_manifest* -name AndroidManifest.xml | head -1); hulp/controleer-rechten.sh "$m" 2>&1 | tee uitslag/rechten.txt || true
+          mkdir -p uit proef/apks; cp uitslag/LTC-Bestanden.apk uit/app.apk
+      - uses: actions/upload-artifact@v4
+        if: env.mislukt != '1'
+        with: { name: app, path: uit, retention-days: 14 }
+      - name: Apps voor de proef met updates
+        if: env.mislukt != '1'
+        run: |
+          bouw() { gradle --no-daemon :app:assembleRelease -Pupdates=http://10.0.2.2:8123/ "$@"; }
+          bouw; cp app/build/outputs/apk/release/app-release.apk proef/apks/oud.apk
+          bouw -Pcode=91 -Pnaam=9.1; cp app/build/outputs/apk/release/app-release.apk proef/apks/nieuw.apk
+          keytool -genkeypair -keystore ander.p12 -storetype PKCS12 -storepass proefproef -alias ltc -dname CN=Ander -keyalg RSA -validity 999
+          cp proef/apks/nieuw.apk proef/apks/anders.apk
+          "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner" sign --ks ander.p12 --ks-pass pass:proefproef proef/apks/anders.apk
+      - uses: actions/upload-artifact@v4
+        if: env.mislukt != '1'
+        with: { name: proef, path: proef/apks, retention-days: 3 }
       - name: KVM
         if: env.mislukt != '1'
         run: |
@@ -67,3 +83,34 @@ jobs:
           echo "${{ github.sha }} kernfout=${kernfout:-0} mislukt=${mislukt:-0}" > klaar.txt; git add -A -f
           git -c user.name=bot -c user.email=bot@localhost commit -qm "Uitslag ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" uitslag
+      # uitgeven mag alleen na een geslaagde proef
+      - name: Alles goed?
+        run: '[ -z "$kernfout$mislukt" ] && grep -q "^EINDE: alles goed" uitslag/scherm.txt'
+
+  update:
+    needs: proef
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { android: [33, 34, 36] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: proef, path: proef/apks }
+      - name: KVM aanzetten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Update naspelen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.android }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 hulp/update_proef.py proef/apks nl.ltc.bestanden alle-bestanden NL
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "beeld-${{ matrix.android }}", path: proef/apks/beeld, retention-days: 14 }
