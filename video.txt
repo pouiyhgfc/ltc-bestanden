@@ -1,0 +1,150 @@
+01-02 13:25:52.126  5593  7392 D CCodec  :   int32_t android._dataspace = 260
+01-02 13:25:52.126  5593  7392 D CCodec  :   int32_t color-format = 2130708361
+01-02 13:25:52.126  5593  7392 D CCodec  : }
+01-02 13:25:52.126  5593  7392 I CCodecConfig: query failed after returning 9 values (BAD_INDEX)
+01-02 13:25:52.127  5593  7387 D MediaCodec: keep callback message for reclaim
+01-02 13:25:52.127  5593  7392 W Codec2Client: query -- param skipped: index = 1342179345.
+01-02 13:25:52.127  5593  7392 W Codec2Client: query -- param skipped: index = 2415921170.
+01-02 13:25:52.127  5593  7392 W Codec2Client: query -- param skipped: index = 1610614798.
+01-02 13:25:52.128  5593  7392 D CCodecBufferChannel: [c2.android.mpeg4.decoder#878] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+01-02 13:25:52.135  5593  7392 D CCodecBufferChannel: [c2.android.mpeg4.decoder#878] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-02 13:25:52.144  5593  7392 I CCodecBufferChannel: [c2.android.mpeg4.decoder#878] Created output block pool with allocatorID 18 => poolID 35 - OK
+01-02 13:25:52.145  5593  7392 D CCodecBufferChannel: [c2.android.mpeg4.decoder#878] Configured output block pool ids 35 => OK
+01-02 13:25:52.145  5593  7392 D Codec2-OutputBufferQueue: C2SurfaceSyncMemory created 20(20)
+01-02 13:25:52.145  5593  7392 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-02 13:25:52.145  5593  7392 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-02 13:25:52.145  5593  7392 D Codec2Client: setOutputSurface -- generation=5727233 consumer usage=0x900 sync
+01-02 13:25:52.150  5593  7392 D Codec2Client: Surface configure completed
+01-02 13:25:52.153  5593  7387 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type audio
+01-02 13:25:52.156  5593  7400 D CCodec  : allocate(c2.android.aac.decoder)
+01-02 13:25:52.156  5593  7400 I CCodec  : setting up 'default' as default (vendor) store
+01-02 13:25:52.167  5593  7400 I CCodec  : Created component [c2.android.aac.decoder]
+01-02 13:25:52.167  5593  7400 D CCodecConfig: read media type: audio/mp4a-latm
+01-02 13:25:52.176  5593  7400 I CCodecConfig: query failed after returning 21 values (BAD_INDEX)
+01-02 13:25:52.176  5593  7400 D CCodecConfig: c2 config diff is Dict {
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 coded.aac-packaging.value = 0
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 coded.pl.level = 0
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 coded.pl.profile = 8192
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::i32 coding.drc.album-mode.value = 0
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::float coding.drc.attenuation-factor.value = 1
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::float coding.drc.boost-factor.value = 1
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::i32 coding.drc.compression-mode.value = 3
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::i32 coding.drc.effect-type.value = 3
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::float coding.drc.encoded-level.value = 0.25
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::float coding.drc.reference-level.value = -16
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 8192
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 input.delay.value = 0
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   string input.media-type.value = "audio/mp4a-latm"
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 output.delay.value = 2
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::float output.drc.output-loudness.value = 0.25
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 output.large-frame.max-size = 0
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 output.large-frame.threshold-size = 0
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   string output.media-type.value = "audio/raw"
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 raw.channel-mask.value = 0
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 raw.max-channel-count.value = 8
+01-02 13:25:52.176  5593  7400 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+01-02 13:25:52.176  5593  7400 D CCodecConfig: }
+01-02 13:25:52.180  5593  7400 I MediaCodec: MediaCodec will operate in async mode
+01-02 13:25:52.180  5593  7400 D CCodec  : [c2.android.aac.decoder] buffers are bound to CCodec for this session
+01-02 13:25:52.180  5593  7400 D CCodecConfig: no c2 equivalents for log-session-id
+01-02 13:25:52.180  5593  7400 D CCodecConfig: no c2 equivalents for importance
+01-02 13:25:52.180  5593  7400 D CCodecConfig: no c2 equivalents for flags
+01-02 13:25:52.184   502   959 E Codec2-ComponentInterface: We have a failed config
+01-02 13:25:52.184  5593  7400 D CCodecConfig: config failed => CORRUPTED
+01-02 13:25:52.185  5593  7400 W Codec2Client: query -- param skipped: index = 1107298332.
+01-02 13:25:52.185  5593  7400 D CCodec  : client requested max input size 294, which is smaller than what component recommended (8192); overriding with component recommendation.
+01-02 13:25:52.185  5593  7400 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+01-02 13:25:52.185  5593  7400 D CCodec  : encoding statistics level = 0
+01-02 13:25:52.185  5593  7400 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-drc-album-mode = 0
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-drc-boost-level = 127
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-drc-cut-level = 127
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-drc-effect-type = 3
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-encoded-target-level = -1
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-max-output-channel_count = 8
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-target-ref-level = 64
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t bitrate = 64000
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t channel-count = 1
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t channel-mask = 0
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t level = 0
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t max-input-size = 8192
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t max-output-channel-count = 8
+01-02 13:25:52.185  5593  7400 D CCodec  :   string mime = "audio/mp4a-latm"
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t profile = 2
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t sample-rate = 44100
+01-02 13:25:52.185  5593  7400 D CCodec  : }
+01-02 13:25:52.185  5593  7400 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-drc-album-mode = 0
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-drc-boost-level = 127
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-drc-cut-level = 127
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-drc-effect-type = 3
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-drc-output-loudness = -1
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-encoded-target-level = -1
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-max-output-channel_count = 8
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t aac-target-ref-level = 64
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t buffer-batch-max-output-size = 0
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t buffer-batch-threshold-output-size = 0
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t channel-count = 1
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t channel-mask = 0
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t max-output-channel-count = 8
+01-02 13:25:52.185  5593  7400 D CCodec  :   string mime = "audio/raw"
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t sample-rate = 44100
+01-02 13:25:52.185  5593  7400 D CCodec  :   int32_t android._config-pcm-encoding = 2
+01-02 13:25:52.185  5593  7400 D CCodec  : }
+01-02 13:25:52.188  5593  7400 I CCodecConfig: query failed after returning 21 values (BAD_INDEX)
+01-02 13:25:52.189  5593  7387 D MediaCodec: keep callback message for reclaim
+01-02 13:25:52.197  5593  7400 W Codec2Client: query -- param skipped: index = 1342179345.
+01-02 13:25:52.197  5593  7400 W Codec2Client: query -- param skipped: index = 2415921170.
+01-02 13:25:52.197  5593  7400 W Codec2Client: query -- param skipped: index = 1610614798.
+01-02 13:25:52.198  5593  7400 D CCodecBufferChannel: [c2.android.aac.decoder#633] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+01-02 13:25:52.198  5593  7400 I CCodecBufferChannel: [c2.android.aac.decoder#633] Created output block pool with allocatorID 16 => poolID 37 - OK
+01-02 13:25:52.198  5593  7400 D CCodecBufferChannel: [c2.android.aac.decoder#633] Configured output block pool ids 37 => OK
+01-02 13:25:52.198   502   959 E Codec2-ComponentInterface: We have a failed config
+01-02 13:25:52.223  5593  7400 D CCodecConfig: c2 config diff is   c2::u32 raw.channel-mask.value = 4
+01-02 13:25:52.224  5593  7400 D CCodecBuffers: [c2.android.aac.decoder#633:Output[N]] popFromStashAndRegister: at 1000000000000us, output format changed to AMessage(what = 0x00000000) = {
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t aac-drc-album-mode = 0
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t aac-drc-boost-level = 127
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t aac-drc-cut-level = 127
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t aac-drc-effect-type = 3
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t aac-drc-output-loudness = -1
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t aac-encoded-target-level = -1
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t aac-max-output-channel_count = 8
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t aac-target-ref-level = 64
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t buffer-batch-max-output-size = 0
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t buffer-batch-threshold-output-size = 0
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t channel-count = 1
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t channel-mask = 4
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t max-output-channel-count = 8
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   string mime = "audio/raw"
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t sample-rate = 44100
+01-02 13:25:52.224  5593  7400 D CCodecBuffers:   int32_t android._config-pcm-encoding = 2
+01-02 13:25:52.224  5593  7400 D CCodecBuffers: }
+01-02 13:25:52.227  5593  7392 D CCodecConfig: c2 config diff is   c2::u32 raw.crop.height = 540
+01-02 13:25:52.227  5593  7392 D CCodecConfig:   c2::u32 raw.crop.left = 0
+01-02 13:25:52.227  5593  7392 D CCodecConfig:   c2::u32 raw.crop.top = 0
+01-02 13:25:52.227  5593  7392 D CCodecConfig:   c2::u32 raw.crop.width = 960
+01-02 13:25:52.264   913   962 V WindowManagerShell: onTransitionReady (#28) android.os.BinderProxy@8b69ea6: {id=28 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{5cac757 u0 nl.ltc.bestanden/.speler.SpelerActivity)/@0x3b23b3d sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ff303030 component=nl.ltc.bestanden/.speler.SpelerActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{41cb130 u0 nl.ltc.bestanden/.MainActivity)/@0xf1dff32 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff303030 component=nl.ltc.bestanden/.MainActivity}]}
+01-02 13:25:52.265   913   962 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=28 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{5cac757 u0 nl.ltc.bestanden/.speler.SpelerActivity)/@0x3b23b3d sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ff303030 component=nl.ltc.bestanden/.speler.SpelerActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{41cb130 u0 nl.ltc.bestanden/.MainActivity)/@0xf1dff32 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff303030 component=nl.ltc.bestanden/.MainActivity}]}
+01-02 13:25:52.265   913   962 V WindowManagerShell: start default transition animation, info = {id=28 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{5cac757 u0 nl.ltc.bestanden/.speler.SpelerActivity)/@0x3b23b3d sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ff303030 component=nl.ltc.bestanden/.speler.SpelerActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{41cb130 u0 nl.ltc.bestanden/.MainActivity)/@0xf1dff32 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff303030 component=nl.ltc.bestanden/.MainActivity}]}
+01-02 13:25:52.280   557   576 I ActivityTaskManager: Displayed nl.ltc.bestanden/.speler.SpelerActivity for user 0: +560ms
+01-02 13:25:52.286   557   576 V WindowManager: Sent Transition (#28) createdAt=01-02 13:25:51.704 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=nl.ltc.bestanden/.MainActivity } baseActivity=ComponentInfo{nl.ltc.bestanden/nl.ltc.bestanden.MainActivity} topActivity=ComponentInfo{nl.ltc.bestanden/nl.ltc.bestanden.speler.SpelerActivity} origActivity=null realActivity=ComponentInfo{nl.ltc.bestanden/nl.ltc.bestanden.MainActivity} numActivities=2 lastActiveTime=467401 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{aebb8cb Task{95441a9 #11 type=standard A=10209:nl.ltc.bestanden}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{2378628 nl.ltc.bestanden.speler.SpelerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 28 }
+01-02 13:25:52.287   557   576 V WindowManager:         {null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{5cac757 u0 nl.ltc.bestanden/.speler.SpelerActivity)/@0x566823c sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ff303030 component=nl.ltc.bestanden/.speler.SpelerActivity},
+01-02 13:25:52.287   557   576 V WindowManager:         {null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{41cb130 u0 nl.ltc.bestanden/.MainActivity)/@0xf300af9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff303030 component=nl.ltc.bestanden/.MainActivity}
+01-02 13:25:52.479  5593  7391 D SurfaceUtils: connecting to surface 0x753e507774b0, reason connectToSurface
+01-02 13:25:52.480  5593  7391 I MediaCodec: [c2.android.mpeg4.decoder] setting surface generation to 5727234
+01-02 13:25:52.493  5593  7391 D SurfaceUtils: disconnecting from surface 0x753e507774b0, reason connectToSurface(reconnect)
+01-02 13:25:52.493  5593  7391 D SurfaceUtils: connecting to surface 0x753e507774a0, reason connectToSurface(reconnect-with-listener)
+01-02 13:25:52.494  5593  7391 D Codec2-OutputBufferQueue: C2SurfaceSyncMemory created 20(20)
+01-02 13:25:52.494  5593  7391 D Codec2-OutputBufferQueue: remote graphic buffer migration 8/8
+01-02 13:25:52.496  5593  7391 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-02 13:25:52.497  5593  7391 D Codec2Client: setOutputSurface -- generation=5727234 consumer usage=0x900 sync
+01-02 13:25:52.502  5593  7391 D Codec2Client: Surface configure completed
+01-02 13:25:52.502  5593  7391 D SurfaceUtils: disconnecting from surface 0x753e50766430, reason disconnectFromSurface
+01-02 13:25:53.171   557  2534 I WindowManager: finishDrawing of orientation change: Window{61516e5 u0 nl.ltc.bestanden/nl.ltc.bestanden.speler.SpelerActivity} 231ms
+01-02 13:25:53.177   913   962 V WindowManagerShell: onTransitionReady (#29) android.os.BinderProxy@7509e5c: {id=29 t=CHANGE f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@3dee85b} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@216d8f8} leash=Surface(name=Task=11)/@0x80ca75e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1a621d1} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@ab04436} leash=Surface(name=DefaultTaskDisplayArea)/@0x916173f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@999af37} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x337480c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1 snapshot=Surface(name=RotationLayer)/@0xbc58555}]}
+01-02 13:25:53.178   913   962 V WindowManagerShell: start default transition animation, info = {id=29 t=CHANGE f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@3dee85b} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@216d8f8} leash=Surface(name=Task=11)/@0x80ca75e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1a621d1} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@ab04436} leash=Surface(name=DefaultTaskDisplayArea)/@0x916173f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@999af37} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x337480c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1 snapshot=Surface(name=RotationLayer)/@0xbc58555}]}
+01-02 13:25:53.195   557   576 V WindowManager:         {WCT{RemoteToken{aebb8cb Task{95441a9 #11 type=standard A=10209:nl.ltc.bestanden}}} m=CHANGE f=NONE p=WCT{RemoteToken{8bc90a0 DefaultTaskDisplayArea@121686285}} leash=Surface(name=Task=11)/@0x439c0af sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:0 taskParent=-1},
+01-02 13:25:53.195   557   576 V WindowManager:         {WCT{RemoteToken{8bc90a0 DefaultTaskDisplayArea@121686285}} m=CHANGE f=NONE p=WCT{RemoteToken{81a8459 Display{#0 state=ON size=2400x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x83e94bd sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1},
+01-02 13:25:53.195   557   576 V WindowManager:         {WCT{RemoteToken{81a8459 Display{#0 state=ON size=2400x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xc4ba5f1 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="nl.ltc.bestanden.kern.MotorTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2027-01-02T13:09:15.457Z" hostname="runnervmtxfie" time="0.252">
+  <properties/>
+  <testcase name="hernoemenOverschrijftNooit" classname="nl.ltc.bestanden.kern.MotorTest" time="0.011"/>
+  <testcase name="tweeBronnenOverschrijvenElkaarNiet" classname="nl.ltc.bestanden.kern.MotorTest" time="0.048"/>
+  <testcase name="bronDieVerandertWordtNietGekopieerd" classname="nl.ltc.bestanden.kern.MotorTest" time="0.003"/>
+  <testcase name="beschadigdeKopieWordtOntdekt" classname="nl.ltc.bestanden.kern.MotorTest" time="0.005"/>
+  <testcase name="wissenVolgtGeenKoppelingen" classname="nl.ltc.bestanden.kern.MotorTest" time="0.005"/>
+  <testcase name="kijkenMaaktGeenPrullenbak" classname="nl.ltc.bestanden.kern.MotorTest" time="0.001"/>
+  <testcase name="prullenbakHeenEnTerug" classname="nl.ltc.bestanden.kern.MotorTest" time="0.011"/>
+  <testcase name="prullenbakRandgevallen" classname="nl.ltc.bestanden.kern.MotorTest" time="0.006"/>
+  <testcase name="oudBestandTerugAlsHernoemenMislukt" classname="nl.ltc.bestanden.kern.MotorTest" time="0.006"/>
+  <testcase name="nieuwBestandTijdensDeOpdracht" classname="nl.ltc.bestanden.kern.MotorTest" time="0.005"/>
+  <testcase name="logboekNegeertHalveRegel" classname="nl.ltc.bestanden.kern.MotorTest" time="0.003"/>
+  <testcase name="kopierenBehoudtInhoudEnDatum" classname="nl.ltc.bestanden.kern.MotorTest" time="0.046"/>
+  <testcase name="tweeBronnenMetDezelfdeNaam" classname="nl.ltc.bestanden.kern.MotorTest" time="0.003"/>
+  <testcase name="plannenDieGeweigerdWorden" classname="nl.ltc.bestanden.kern.MotorTest" time="0.007"/>
+  <testcase name="eenOpslagHeetGeenNul" classname="nl.ltc.bestanden.kern.MotorTest" time="0.001"/>
+  <testcase name="herstelBewaartEnigExemplaar" classname="nl.ltc.bestanden.kern.MotorTest" time="0.005"/>
+  <testcase name="samenvoegenMetElkeKeuze" classname="nl.ltc.bestanden.kern.MotorTest" time="0.016"/>
+  <testcase name="zipUitpakken" classname="nl.ltc.bestanden.kern.MotorTest" time="0.02"/>
+  <testcase name="naarEigenMapGeeftTweedeKopie" classname="nl.ltc.bestanden.kern.MotorTest" time="0.02"/>
+  <testcase name="mapEnIetsDaaruitAllebeiGekozen" classname="nl.ltc.bestanden.kern.MotorTest" time="0.004"/>
+  <testcase name="bestandTegenoverMap" classname="nl.ltc.bestanden.kern.MotorTest" time="0.005"/>
+  <testcase name="stoppenLaatNietsHalfs" classname="nl.ltc.bestanden.kern.MotorTest" time="0.011"/>
+  <testcase name="zipDieNietMag" classname="nl.ltc.bestanden.kern.MotorTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

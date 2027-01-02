@@ -1,0 +1,135 @@
+Performing Streamed Install
+Success
+
+
+== toegang
+GOED  vraagt eerst toegang
+
+== bladeren
+GOED  terug klapt Download dicht
+
+== veel bestanden
+10.000 bestanden: ['map geopend in 321 ms']
+GOED  10.000 bestanden open binnen 3 s op deze langzame telefoon
+scrollen (213 beelden): totaal 88.8, wachten 19.8, aanraken en animatie 1.8, opmaken 0.0, tekenen 0.5, tekendraad 38.2 ms
+ter vergelijking, Instellingen van Android (228 beelden): totaal 66.8, wachten 6.9, aanraken en animatie 0.2, opmaken 0.0, tekenen 0.1, tekendraad 32.4 ms
+
+== verplaatsen
+GOED  knop noemt de doelmap
+GOED  er gebeurt niets vóór het antwoord
+GOED  Notities verplaatst
+GOED  Factuur overschreven
+GOED  oude Factuur ligt in de prullenbak
+GOED  lijst is meteen bijgewerkt
+GOED  beide panelen staan na afsluiten nog op hun map
+GOED  de lijst staat weer waar je was
+
+== verwijderen
+GOED  twee keer verwijderd
+GOED  beide in één keer teruggezet
+GOED  bezet: teruggezet met een nummer ernaast
+
+== zip
+GOED  zip uitgepakt
+
+== nieuwe map
+GOED  map gemaakt
+GOED  map hernoemd
+GOED  favoriet staat erin
+
+== fotolijst
+fotolijst van Android: 6 -> 0 oud en 6 nieuw
+GOED  Android (en dus LTC Galerij) ziet de verplaatste foto's
+
+== zoeken
+GOED  zoeken vindt zee3.jpg
+GOED  fotomap laat de laptopregel zien
+
+== downloads
+GOED  downloads staan per dag
+GOED  filter toont alleen documenten, met de maand erboven
+GOED  een nieuwe download verschijnt vanzelf
+GOED  verwijderen vanuit downloads
+GOED  teruggezet vanuit downloads
+GOED  grootste eerst
+
+== speler
+GOED  video is te zien (60% van het scherm is fel gekleurd)
+GOED  video opent in de eigen speler
+tijd en duur: [10, 240]
+GOED  video loopt echt en kan op pauze
+GOED  10 seconden vooruit (10 -> 20)
+GOED  schuifbalk springt naar het midden ([112, 240])
+GOED  draaien zet het scherm rechtop
+GOED  scherm weer rechtop na de video (0.1 s)
+GOED  gaat verder waar je was ([119, 240])
+GOED  scherm weer rechtop na de video (0.3 s)
+GOED  kapotte video geeft uitleg
+GOED  andere apps kunnen de speler kiezen
+GOED  speelt een video uit een andere app ([5, 240])
+GOED  scherm weer rechtop na de video (0.2 s)
+
+== opslag
+GOED  opslag gemeten
+
+== instellingen
+
+== liggend
+GOED  liggend werkt
+
+== afgeschoten 1
+bij het afschieten:
+total 108
+-rw-rw---- 1 u0_a185 media_rw 11534336 2027-01-02 13:28 .ltc-tmp-e7ba8963-0
+-rw-rw---- 1 u0_a185 media_rw       15 2027-01-02 13:18 Factuur (2).pdf
+-rw-rw---- 1 u0_a185 media_rw       17 2027-01-02 13:18 Factuur.pdf
+-rw-rw---- 1 u0_a185 media_rw       18 2027-01-02 13:18 Notities.txt
+drwxrws--- 2 u0_a185 media_rw     4096 2027-01-02 13:19 Reis
+drwxrws--- 2 u0_a185 media_rw     4096 2027-01-02 13:19 School
+
+GOED  na afschieten geen half bestand onder de echte naam
+app weer open bij poging 1
+GOED  app opent weer na afschieten
+GOED  tijdelijk bestand opgeruimd bij het openen
+GOED  origineel is heel
+
+== afgeschoten 2
+bij het afschieten:
+total 108
+-rw-rw---- 1 u0_a185 media_rw 65536 2027-01-02 13:29 .ltc-tmp-1a9ae5a1-0
+-rw-rw---- 1 u0_a185 media_rw    15 2027-01-02 13:18 Factuur (2).pdf
+-rw-rw---- 1 u0_a185 media_rw    17 2027-01-02 13:18 Factuur.pdf
+-rw-rw---- 1 u0_a185 media_rw    18 2027-01-02 13:18 Notities.txt
+drwxrws--- 2 u0_a185 media_rw  4096 2027-01-02 13:19 Reis
+drwxrws--- 2 u0_a185 media_rw  4096 2027-01-02 13:19 School
+
+GOED  na afschieten geen half bestand onder de echte naam
+app weer open bij poging 1
+GOED  app opent weer na afschieten
+GOED  tijdelijk bestand opgeruimd bij het openen
+GOED  origineel is heel
+
+== afgeschoten 3
+bij het afschieten:
+total 108
+-rw-rw---- 1 u0_a185 media_rw 65536 2027-01-02 13:30 .ltc-tmp-ea9911b6-0
+-rw-rw---- 1 u0_a185 media_rw    15 2027-01-02 13:18 Factuur (2).pdf
+-rw-rw---- 1 u0_a185 media_rw    17 2027-01-02 13:18 Factuur.pdf
+-rw-rw---- 1 u0_a185 media_rw    18 2027-01-02 13:18 Notities.txt
+drwxrws--- 2 u0_a185 media_rw  4096 2027-01-02 13:19 Reis
+drwxrws--- 2 u0_a185 media_rw  4096 2027-01-02 13:19 School
+
+GOED  na afschieten geen half bestand onder de echte naam
+app weer open bij poging 1
+GOED  app opent weer na afschieten
+GOED  tijdelijk bestand opgeruimd bij het openen
+GOED  origineel is heel
+
+== scherm uit
+GOED  kopiëren loopt als zichtbare dienst
+GOED  900 MB gekopieerd met het scherm uit (9 s)
+GOED  geen tijdelijk bestand over
+GOED  app nooit vastgelopen 
+GOED  geen enkele crash
+
+EINDE: alles goed

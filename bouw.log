@@ -1,0 +1,141 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :updates:preBuild UP-TO-DATE
+> Task :updates:preDebugBuild UP-TO-DATE
+> Task :updates:generateDebugResources
+> Task :updates:packageDebugResources
+> Task :updates:processDebugNavigationResources
+> Task :updates:preDebugUnitTestBuild UP-TO-DATE
+> Task :kern:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :updates:javaPreCompileDebug
+> Task :updates:javaPreCompileDebugUnitTest
+> Task :updates:parseDebugLocalResources
+> Task :kern:compileKotlin UP-TO-DATE
+> Task :kern:compileJava NO-SOURCE
+> Task :kern:processResources NO-SOURCE
+> Task :kern:classes UP-TO-DATE
+> Task :kern:jar UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :updates:generateDebugRFile
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :updates:preReleaseBuild UP-TO-DATE
+> Task :updates:generateDebugUnitTestStubRFile
+> Task :updates:processReleaseNavigationResources
+> Task :app:processReleaseNavigationResources
+> Task :updates:generateReleaseResources
+> Task :updates:packageReleaseResources
+> Task :updates:javaPreCompileRelease
+> Task :app:parseReleaseLocalResources
+> Task :app:javaPreCompileRelease
+> Task :updates:parseReleaseLocalResources
+> Task :app:extractProguardFiles
+> Task :app:generateReleaseRFile
+> Task :app:extractDeepLinksRelease
+> Task :updates:extractDeepLinksRelease
+> Task :updates:generateReleaseRFile
+> Task :updates:extractProguardFiles
+> Task :updates:prepareLintJarForPublish
+> Task :updates:processReleaseManifest
+> Task :updates:checkReleaseAarMetadata
+> Task :app:processReleaseMainManifest
+> Task :updates:extractDeepLinksForAarRelease
+> Task :updates:extractReleaseAnnotations
+> Task :updates:generateReleaseAssets UP-TO-DATE
+> Task :updates:mergeReleaseAssets
+> Task :updates:prepareReleaseArtProfile
+> Task :updates:writeReleaseAarMetadata
+> Task :updates:writeReleaseLintModelMetadata
+> Task :app:mergeReleaseJniLibFolders
+> Task :updates:mergeReleaseJniLibFolders
+> Task :updates:mergeReleaseNativeLibs NO-SOURCE
+> Task :updates:copyReleaseJniLibsProjectOnly
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:mergeReleaseNativeLibs
+> Task :app:mergeReleaseArtProfile
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:compileReleaseNavigationResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :updates:mapReleaseSourceSetPaths
+> Task :updates:compileReleaseLibraryResources
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseResources
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
+> Task :app:processReleaseResources
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :updates:compileDebugKotlin
+> Task :updates:compileReleaseKotlin
+> Task :updates:compileDebugJavaWithJavac NO-SOURCE
+> Task :updates:compressDebugJavaRes
+> Task :updates:compileReleaseJavaWithJavac NO-SOURCE
+> Task :updates:bundleLibRuntimeToJarDebug
+> Task :updates:bundleLibCompileToJarDebug
+> Task :updates:bundleLibCompileToJarRelease
+> Task :updates:compressReleaseJavaRes
+> Task :updates:bundleLibRuntimeToJarRelease
+> Task :updates:compileDebugUnitTestKotlin
+> Task :updates:generateReleaseLintModel
+> Task :updates:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :updates:compressDebugUnitTestJavaRes
+> Task :updates:extractDebugUnitTestJavaRes
+> Task :updates:testDebugUnitTest
+> Task :updates:createFullJarRelease
+> Task :updates:mergeReleaseGeneratedProguardFiles
+> Task :updates:mergeReleaseConsumerProguardFiles
+> Task :updates:mergeReleaseJavaResource
+> Task :updates:syncReleaseLibJars
+> Task :updates:bundleReleaseLocalLintAar
+> Task :updates:exportReleaseConsumerProguardFiles
+> Task :updates:generateReleaseLintVitalModel
+> Task :app:compileReleaseKotlin
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:generateReleaseLintReportModel
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:compressReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:expandReleaseArtProfileWildcards
+> Task :updates:lintVitalAnalyzeRelease
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:produceReleaseComposeMapping
+> Task :app:reportReleaseComposeMappingErrors
+> Task :updates:lintAnalyzeRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease SKIPPED
+> Task :app:lintVitalRelease SKIPPED
+> Task :app:lintAnalyzeRelease
+
+> Task :app:lintReportRelease
+Wrote HTML report to file:///home/runner/work/ltc-bestanden/ltc-bestanden/app/build/reports/lint-results-release.html
+Wrote SARIF report to file:///home/runner/work/ltc-bestanden/ltc-bestanden/app/build/reports/lint-results-release.sarif
+
+> Task :app:lintRelease
+> Task :app:mergeReleaseComposeMapping
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:optimizeReleaseResources
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798895389158.json
+
+BUILD SUCCESSFUL in 3m 12s
+106 actionable tasks: 104 executed, 2 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
